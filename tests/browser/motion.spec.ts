@@ -20,8 +20,8 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
       }
       // Signing up happens right on the home page, for the event shown there.
       const eventId = (await page
-        .locator(".k-next-photo")
-        .getAttribute("href"))!.split("/")[2];
+        .locator(".k-invite")
+        .getAttribute("data-event"))!;
       let sentTo = "";
       await expect(
         page.locator(".registration-box form > button"),

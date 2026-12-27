@@ -25,7 +25,7 @@ import {
   weekdayLabel,
 } from "@/lib/types";
 import { jsonLd, siteUrl } from "@/lib/site";
-import { EventPosters } from "@/components/EventGallery";
+import { EventFan } from "@/components/EventGallery";
 import { RegistrationForm } from "@/components/RegistrationForm";
 import { ScrollReveal } from "@/components/ScrollReveal";
 import { ShareEvent } from "@/components/ShareEvent";
@@ -212,11 +212,12 @@ export default async function EventPage({
         {others.length > 0 && (
           <section className="k-coming">
             <div className="k-wrap">
-              <div className="k-head">
-                <h2>{past ? "האירועים הקרובים" : "עוד אירועים קרובים"}</h2>
-              </div>
-              <EventPosters events={others} />
+              <h2 className="k-title" data-reveal>
+                {past ? "האירועים" : "עוד אירועים"}{" "}
+                <em>{past ? "הקרובים" : "קרובים"}</em>
+              </h2>
             </div>
+            <EventFan events={others} />
           </section>
         )}
       </main>

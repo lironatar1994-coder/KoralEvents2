@@ -73,8 +73,9 @@ export function RegistrationForm({
       { threshold: 0.2 },
     );
     io.observe(el);
-    const footer = document.querySelector(".k-footer");
-    if (footer) io.observe(footer);
+    // The opening screen of the home page has the same button already.
+    for (const other of document.querySelectorAll(".k-footer, .k-hero-home"))
+      io.observe(other);
     return () => io.disconnect();
   }, [open]);
   async function submit(e: React.FormEvent<HTMLFormElement>) {
@@ -221,7 +222,7 @@ export function RegistrationForm({
               <p>
                 {full
                   ? "האירוע מלא כרגע. השאירי פרטים, ואם יתפנה מקום נודיע לך."
-                  : "שם וטלפון, וזהו. המנהלת מאשרת וחוזרת אלייך."}
+                  : "שם וטלפון, והמנהלת חוזרת אלייך."}
               </p>
             </div>
             <label>
@@ -260,9 +261,7 @@ export function RegistrationForm({
               value={guests}
               onChange={setGuests}
               max={6}
-              hint={
-                guests === 1 ? "רק אני" : `אני ועוד ${guests - 1}, על השם שלי`
-              }
+              hint={guests === 1 ? "" : `אני ועוד ${guests - 1}, על השם שלי`}
             />
             {error && (
               <p className="error-message" role="alert">
@@ -278,7 +277,7 @@ export function RegistrationForm({
               )}
             </button>
             <p className="k-reg-note">
-              <Lock size={14} /> הפרטים נשארים אצל המנהלת בלבד.
+              <Lock size={16} /> הפרטים נשארים אצל המנהלת בלבד.
             </p>
           </form>
         )}
