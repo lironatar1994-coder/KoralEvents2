@@ -25,7 +25,7 @@ export function ShareEvent({ title, when }: { title: string; when: string }) {
   if (native)
     return (
       <button type="button" className="k-share" onClick={share}>
-        <Share2 size={16} /> שתפי עם חברה
+        <Share2 size={16} /> שתפו עם חברה
       </button>
     );
   return (
@@ -35,7 +35,7 @@ export function ShareEvent({ title, when }: { title: string; when: string }) {
       target="_blank"
       rel="noreferrer"
     >
-      <MessageCircle size={16} /> שתפי עם חברה בוואטסאפ
+      <MessageCircle size={16} /> שתפו עם חברה בוואטסאפ
     </a>
   );
 }

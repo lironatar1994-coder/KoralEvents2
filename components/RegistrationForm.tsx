@@ -27,9 +27,9 @@ function calendarStamp(iso: string, plusHours = 0) {
 type Field = "name" | "phone";
 function problems(name: string, phone: string) {
   const found: Partial<Record<Field, string>> = {};
-  if (name.trim().length < 2) found.name = "כתבי את השם המלא שלך.";
+  if (name.trim().length < 2) found.name = "כתבו שם מלא.";
   const digits = phone.replace(/[\s().-]/g, "").replace(/^(?:\+972|972)/, "0");
-  if (!digits) found.phone = "כתבי מספר טלפון, כדי שנוכל לחזור אלייך.";
+  if (!digits) found.phone = "כתבו מספר טלפון, כדי שנוכל לחזור אליכן.";
   else if (!/^0(?:5\d{8}|[23489]\d{7})$/.test(digits))
     found.phone = "המספר לא נראה מלא. למשל 050-000-0000.";
   return found;
@@ -114,7 +114,7 @@ export function RegistrationForm({
         // The browser's own network error is a TypeError in English.
         e instanceof Error && !(e instanceof TypeError)
           ? e.message
-          : "לא הצלחנו לשלוח. בדקי את החיבור ונסי שוב.",
+          : "לא הצלחנו לשלוח. בדקו את החיבור ונסו שוב.",
       );
     } finally {
       setBusy(false);
@@ -171,11 +171,7 @@ export function RegistrationForm({
         });
     },
   });
-  const cta = full
-    ? "שמרי לי מקום בהמתנה"
-    : guests > 1
-      ? "אנחנו באות"
-      : "אני באה";
+  const cta = full ? "שמרו לנו מקום בהמתנה" : "אנחנו באות";
   return (
     <>
       <div id="registration" className="registration-box" ref={box}>
@@ -184,15 +180,15 @@ export function RegistrationForm({
             <SuccessCheck waitlist={success === "waitlist"} />
             <h3>
               {success === "waitlist" ? (
-                <>את ברשימת ההמתנה.</>
+                <>אתן ברשימת ההמתנה.</>
               ) : (
-                <>הבקשה שלך נשלחה.</>
+                <>הבקשה שלכן נשלחה.</>
               )}
             </h3>
             <p>
               {success === "waitlist"
-                ? "האירוע מלא כרגע. אם יתפנה מקום, המנהלת תיצור איתך קשר."
-                : "המקום עדיין לא מאושר. המנהלת תעבור על הבקשה ותחזור אלייך בהודעה או בטלפון."}
+                ? "האירוע מלא כרגע. אם יתפנה מקום, המנהלת תיצור איתכן קשר."
+                : "המקום עדיין לא מאושר. המנהלת תעבור על הבקשה ותחזור אליכן בהודעה או בטלפון."}
             </p>
             <div className="success-actions">
               {success !== "waitlist" && (
@@ -202,7 +198,7 @@ export function RegistrationForm({
                   target={apple ? undefined : "_blank"}
                   rel="noreferrer"
                 >
-                  <CalendarPlus size={18} /> הוסיפי ליומן
+                  <CalendarPlus size={18} /> הוסיפו ליומן
                 </a>
               )}
               <a
@@ -211,26 +207,26 @@ export function RegistrationForm({
                 target="_blank"
                 rel="noreferrer"
               >
-                <MessageCircle size={18} /> תביאי חברה
+                <MessageCircle size={18} /> הביאו חברה
               </a>
             </div>
           </div>
         ) : (
           <form method="post" onSubmit={submit} noValidate>
             <div className="k-reg-head">
-              <h3>{full ? "רשימת ההמתנה" : "שומרות לך מקום."}</h3>
+              <h3>{full ? "רשימת ההמתנה" : "שומרות לכן מקום."}</h3>
               <p>
                 {full
-                  ? "האירוע מלא כרגע. השאירי פרטים, ואם יתפנה מקום נודיע לך."
-                  : "שם וטלפון, והמנהלת חוזרת אלייך."}
+                  ? "האירוע מלא כרגע. השאירו פרטים, ואם יתפנה מקום נודיע לכן."
+                  : "שם וטלפון, והמנהלת חוזרת אליכן."}
               </p>
             </div>
             <label>
-              השם המלא שלך
+              שם מלא
               <input
                 {...field("name")}
                 autoComplete="name"
-                placeholder="איך קוראים לך?"
+                placeholder="שם פרטי ושם משפחה"
                 maxLength={100}
                 required
               />
@@ -261,7 +257,7 @@ export function RegistrationForm({
               value={guests}
               onChange={setGuests}
               max={6}
-              hint={guests === 1 ? "" : `אני ועוד ${guests - 1}, על השם שלי`}
+              hint={guests === 1 ? "" : `${guests} מקומות, על שם אחד`}
             />
             {error && (
               <p className="error-message" role="alert">
@@ -269,7 +265,7 @@ export function RegistrationForm({
               </p>
             )}
             <button className="k-btn k-btn-rose" disabled={!ready || busy}>
-              {busy ? "שולחת…" : cta}
+              {busy ? "שולחות…" : cta}
               {busy ? (
                 <Loader2 className="spin" size={18} />
               ) : (
@@ -292,7 +288,7 @@ export function RegistrationForm({
             </Link>
           )}
           <a className="k-btn k-btn-rose k-btn-down" href="#registration">
-            {full ? "לרשימת ההמתנה" : "אני באה"}
+            {full ? "לרשימת ההמתנה" : "אנחנו באות"}
             <ArrowDown size={20} />
           </a>
         </div>

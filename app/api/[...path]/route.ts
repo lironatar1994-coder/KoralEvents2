@@ -261,7 +261,7 @@ async function handler(
       );
     console.error("Request failed", e);
     return NextResponse.json(
-      { error: "לא הצלחנו להשלים את הפעולה. נסי שוב בעוד רגע." },
+      { error: "לא הצלחנו להשלים את הפעולה. אפשר לנסות שוב בעוד רגע." },
       { status: 500 },
     );
   }

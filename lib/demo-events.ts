@@ -9,8 +9,8 @@ export const demoEvents = [
     price: 0,
     capacity: null,
     days: 14,
-    asset: "public/brand/hero-production-kotel-portrait.webp",
-    assetWide: "public/brand/hero-production-kotel-landscape.webp",
+    asset: "public/demo/kotel-friends.webp",
+    assetWide: "public/demo/kotel-friends-wide.webp",
     description:
       "מפגש לילי לנשים בכותל המערבי, באווירה של תפילה, חיבור וביחד.\n\nפרטי המפגש המלאים יעודכנו על ידי המנהלת.",
   },
@@ -36,8 +36,7 @@ export const demoEvents = [
     price: 0,
     capacity: null,
     days: 28,
-    asset: "public/brand/hero-production-torah-portrait.webp",
-    assetWide: "public/brand/hero-production-torah-landscape.webp",
+    asset: "public/demo/torah-circle.webp",
     description:
       "שיעור תורה לנשים עם רבנית אורחת, על פרשת השבוע ועל החיים שבתוכה.\n\nמגיעות כמו שאתן, בלי ידע מוקדם. יש זמן לשאלות, יש כיבוד קל, ויש עם מי לדבר אחרי. פרטי השיעור והמיקום יעודכנו על ידי המנהלת.",
   },
@@ -50,8 +49,7 @@ export const demoEvents = [
     price: 40,
     capacity: 30,
     days: 35,
-    asset: "public/brand/hero-production-challah-portrait.webp",
-    assetWide: "public/brand/hero-production-challah-landscape.webp",
+    asset: "public/demo/challah-evening.webp",
     description:
       "ערב הפרשת חלה לנשים: לשות יחד, מברכות יחד, וכל אחת חוזרת הביתה עם חלות משלה.\n\nהעלות מכסה את חומרי הגלם. המקומות מוגבלים, ולכן ההרשמה מראש. הפרטים המלאים יעודכנו על ידי המנהלת.",
   },
@@ -64,8 +62,7 @@ export const demoEvents = [
     price: 60,
     capacity: 80,
     days: 42,
-    asset: "public/brand/hero-production-empowerment-portrait.webp",
-    assetWide: "public/brand/hero-production-empowerment-landscape.webp",
+    asset: "public/demo/empowerment-evening.webp",
     description:
       "ערב העצמה לנשים עם מרצה אורחת, סדנה קצרה ושיחה פתוחה.\n\nערב שמתחיל בהרצאה וממשיך במעגל שיחה קטן, כדי שכל אחת תצא עם תובנה אחת שלה. פרטי הערב, המרצה והמיקום יעודכנו על ידי המנהלת.",
   },

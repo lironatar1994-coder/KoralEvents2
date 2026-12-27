@@ -73,3 +73,15 @@ Heebo, Frank Ruhl Libre (Hebrew display serif) and Cormorant Garamond (Latin wor
 ## Purim party picture (2026-12-27)
 
 `public/demo/purim-party.webp`: made with Codex image_generation, with `public/brand/hero-signature-landscape.webp` as the style reference. Prompt: a warm women-only Purim party in an old stone hall in Jerusalem, five made-up adult women in gentle, modest costumes (queen, flower wreath, starred cape, feather mask, headscarf), hamantaschen, gift baskets and noisemakers on the table; high necklines, long sleeves; no text, logos, men or children. A fictional scene, not a real gathering.
+
+## New pictures (2026-12-27)
+
+Made with Codex image_generation. All people and events are made up. Shared look in every prompt: an editorial photograph, 85mm, golden bokeh, warm light on the faces, cream, champagne gold, dusty rose, burgundy, olive and deep blue; made-up adult women in modest, elegant dresses with high necklines and long sleeves; no text, logos, men, children, alcohol or cut-off heads.
+
+- `public/brand/about-walk.webp`: three friends walk arm in arm through a Jerusalem alley with string lights and bougainvillea.
+- `public/brand/about-braid.webp`: hands braiding challah dough in golden light, no faces.
+- `public/brand/about-hanukkah.webp`: four friends light a nine-branch hanukkiah.
+- `public/demo/kotel-friends.webp`, `kotel-friends-wide.webp`: six women embrace, facing the Western Wall at night (reference: `public/brand/hero-production-kotel-landscape.webp`, to keep the real place).
+- `public/demo/torah-circle.webp`: a rabbanit and six women around a table.
+- `public/demo/challah-evening.webp`: five women braid challah in an arched hall.
+- `public/demo/empowerment-evening.webp`: a speaker in burgundy and women around her.

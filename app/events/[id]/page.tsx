@@ -200,7 +200,7 @@ export default async function EventPage({
                   title={e.title}
                   when={`${dateLabel(e.starts_at, { weekday: "long" })} ב-${timeLabel(e.starts_at)}`}
                 />
-                <span>רוצה לבוא עם מישהי? שלחי לה קודם.</span>
+                <span>רוצות לבוא עם מישהי? שלחו לה קודם.</span>
               </div>
             )}
           </article>

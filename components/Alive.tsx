@@ -4,7 +4,8 @@ import { useEffect } from "react";
 /*
  * The movement of the home page, in one place. Everything is written to CSS
  * variables, and nothing runs for visitors who asked for less motion.
- *   data-depth="0.2"  drifts against the scroll
+ *   data-depth="0.2"  drifts against the scroll, 40px at most, so a picture
+ *                     40px taller than its frame never shows an edge
  *   data-lit          its words light up on the way up the screen
  *   data-draw         an svg path that draws itself with the scroll
  *   data-tilt         a card that leans toward the pointer
@@ -43,7 +44,7 @@ export function Alive() {
         const from = box.top + box.height / 2 - vh / 2;
         el.style.setProperty(
           "--drift",
-          `${(from * Number(el.dataset.depth)).toFixed(1)}px`,
+          `${Math.max(-40, Math.min(40, from * Number(el.dataset.depth))).toFixed(1)}px`,
         );
       }
       for (const { el, words } of lit) {

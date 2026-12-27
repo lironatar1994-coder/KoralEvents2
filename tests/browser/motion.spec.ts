@@ -52,12 +52,14 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
       );
       if (status === "waitlist") {
         await expect(confirmation.locator("h3")).toHaveText(
-          "את ברשימת ההמתנה.",
+          "אתן ברשימת ההמתנה.",
         );
         await expect(confirmation.locator(".is-waitlist")).toBeVisible();
         await expect(confirmation.locator(".success-mark")).toHaveCount(0);
       } else {
-        await expect(confirmation.locator("h3")).toHaveText("הבקשה שלך נשלחה.");
+        await expect(confirmation.locator("h3")).toHaveText(
+          "הבקשה שלכן נשלחה.",
+        );
         await expect(confirmation.locator("p")).toContainText(
           "המקום עדיין לא מאושר",
         );

@@ -319,5 +319,8 @@ export async function rateLimit(key: string, limit: number, seconds: number) {
     [key, seconds],
   );
   if (rows[0].count > limit)
-    throw new AppError("בוצעו יותר מדי ניסיונות. נסי שוב בעוד כמה דקות.", 429);
+    throw new AppError(
+      "בוצעו יותר מדי ניסיונות. אפשר לנסות שוב בעוד כמה דקות.",
+      429,
+    );
 }

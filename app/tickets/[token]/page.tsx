@@ -24,18 +24,18 @@ export async function generateMetadata({
 }) {
   const ticket = await getTicket((await params).token);
   return {
-    title: ticket ? `הכרטיס שלך · ${ticket.event.title}` : "הכרטיס לא נמצא",
+    title: ticket ? `הכרטיס שלכן · ${ticket.event.title}` : "הכרטיס לא נמצא",
     robots: { index: false, follow: false },
   };
 }
 const waiting: Record<string, { title: string; text: string }> = {
   "not-approved": {
     title: "הכרטיס בדרך.",
-    text: "ברגע שהמנהלת תאשר את ההרשמה, קוד ה-QR יופיע כאן. שמרי את הקישור הזה.",
+    text: "ברגע שהמנהלת תאשר את ההרשמה, קוד ה-QR יופיע כאן. שמרו את הקישור הזה.",
   },
   cancelled: {
     title: "ההרשמה הזו בוטלה.",
-    text: "אם זו טעות, כתבי למנהלת והיא תסדר את זה.",
+    text: "אם זו טעות, כתבו למנהלת והיא תסדר את זה.",
   },
   "qr-off": {
     title: "לאירוע הזה לא צריך QR.",
@@ -58,7 +58,11 @@ export default async function TicketPage({
       <main id="main" className="ticket-main">
         <Brand small />
         <p className="ticket-kicker">
-          {inside ? "ברוכה הבאה" : ready ? "כרטיס הכניסה שלך" : "הכרטיס שלך"}
+          {inside
+            ? "ברוכות הבאות"
+            : ready
+              ? "כרטיס הכניסה שלכן"
+              : "הכרטיס שלכן"}
         </p>
         <article className={`ticket ${inside ? "is-inside" : ""}`}>
           <div className="ticket-head">
@@ -121,7 +125,7 @@ export default async function TicketPage({
                 {!inside && (
                   <p className="ticket-note">
                     <ScanLine size={18} />
-                    הציגי את המסך הזה בכניסה, ונסרוק אותו.
+                    הציגו את המסך הזה בכניסה, ונסרוק אותו.
                   </p>
                 )}
               </div>
@@ -168,7 +172,7 @@ export default async function TicketPage({
         </div>
         {ready && !inside && (
           <p className="ticket-tip">
-            <Sun size={14} /> הגבירי את בהירות המסך, והסריקה תהיה מיידית.
+            <Sun size={14} /> הגבירו את בהירות המסך, והסריקה תהיה מיידית.
           </p>
         )}
       </main>

@@ -43,9 +43,9 @@ export function generateMetadata(): Metadata {
 }
 
 const steps = [
-  { title: "משאירה שם וטלפון", text: "בלי סיסמה, ובלי תשלום באתר." },
-  { title: "מקבלת אישור", text: "המנהלת חוזרת אלייך בהודעה או בטלפון." },
-  { title: "באה, ומביאה חברה", text: "המקום שלך כבר שמור." },
+  { title: "משאירות שם וטלפון", text: "בלי סיסמה, ובלי תשלום באתר." },
+  { title: "מקבלות אישור", text: "המנהלת חוזרת אליכן בהודעה או בטלפון." },
+  { title: "באות, ומביאות חברה", text: "המקום שלכן כבר שמור." },
 ];
 const ribbon = [
   "ערבי נשים",
@@ -146,7 +146,7 @@ export default async function Home({
                     href="#registration"
                     className="k-btn k-btn-rose k-btn-down"
                   >
-                    אני באה לאירוע הבא <ArrowDown size={20} />
+                    אנחנו באות לאירוע הבא <ArrowDown size={20} />
                   </a>
                 ) : (
                   <a href="#past" className="k-btn k-btn-rose k-btn-down">
@@ -238,18 +238,18 @@ export default async function Home({
             <div className="k-collage" aria-hidden="true">
               {(
                 [
-                  ["kotel", -0.05],
-                  ["celebration", 0.05],
-                  ["challah", 0.1],
+                  ["walk", 1024, 1536, 0.05],
+                  ["braid", 900, 1125, undefined],
+                  ["hanukkah", 1200, 800, undefined],
                 ] as const
-              ).map(([name, depth]) => (
+              ).map(([name, width, height, depth]) => (
                 <span key={name}>
                   <span data-depth={depth}>
                     <img
-                      src={appPath(`/brand/hero-${name}-portrait.webp`)}
+                      src={appPath(`/brand/about-${name}.webp`)}
                       alt=""
-                      width={720}
-                      height={1080}
+                      width={width}
+                      height={height}
                       loading="lazy"
                     />
                   </span>

@@ -115,7 +115,7 @@ export function EventPreview({
       {live && (
         <div className="ep-bar">
           <span>
-            אני באה <ArrowUpLeft size={16} />
+            אנחנו באות <ArrowUpLeft size={16} />
           </span>
         </div>
       )}

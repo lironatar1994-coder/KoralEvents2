@@ -1113,7 +1113,7 @@
   font-size: 16px;
   font-weight: 700;
 }
-.k-invite h3 {
+.k-invite-copy h3 {
   font-size: clamp(50px, 6.2vw, 96px);
   line-height: 0.98;
   letter-spacing: -0.015em;
@@ -1375,7 +1375,7 @@
     transition: transform 0.7s var(--ease-out);
   }
   .k-fan:not(.is-many) .k-pic > img {
-    object-position: 24% 30%;
+    object-position: 50% 30%;
     transition:
       transform 1.2s var(--ease-out),
       object-position 0.8s var(--ease-out);
@@ -1463,51 +1463,52 @@
 }
 .k-collage {
   position: relative;
-  height: clamp(560px, 50vw, 720px);
+  height: clamp(600px, 54vw, 780px);
 }
 .k-collage > span {
   position: absolute;
   overflow: hidden;
-  border-radius: 24px;
-  box-shadow:
-    0 0 0 1px #f4dfb040,
-    0 50px 80px -36px #000;
+  border-radius: 26px;
+  box-shadow: 0 50px 80px -36px #000;
 }
 .k-collage > :nth-child(1) {
-  inset: 0 15% 12% 20%;
+  inset: 0 0 15% 14%;
+}
+/* The two small prints lie on the big one, with a rim of night around them. */
+.k-collage > :nth-child(n + 2) {
+  z-index: 1;
+  box-shadow:
+    0 0 0 8px var(--night),
+    0 40px 60px -30px #000;
 }
 .k-collage > :nth-child(2) {
-  z-index: 1;
-  width: 54%;
-  height: 34%;
+  width: 41%;
+  height: 40%;
   bottom: 0;
-  right: 0;
-}
-.k-collage > :nth-child(3) {
-  z-index: 1;
-  width: 42%;
-  height: 38%;
-  top: 32%;
   left: 0;
 }
+.k-collage > :nth-child(3) {
+  width: 52%;
+  height: 30%;
+  bottom: 4%;
+  right: 5%;
+}
+/* The picture is taller than its frame by what the drift may use (Alive.tsx). */
 .k-collage > span > span {
   position: absolute;
-  inset: -70px 0;
+  inset: 0;
+}
+.k-collage > span > [data-depth] {
+  inset: -40px 0;
   transform: translate3d(0, var(--drift, 0), 0);
 }
 .k-collage img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 22%;
 }
-.k-collage > :nth-child(2) img {
-  object-position: 50% 0;
-}
-.k-collage > :nth-child(3) img {
-  object-position: 50% 62%;
-  scale: 1.35;
-  transform-origin: 50% 52%;
+.k-collage > :nth-child(1) img {
+  object-position: 50% 34%;
 }
 .k-how {
   padding-top: 130px;
@@ -2852,7 +2853,7 @@
     width: 100%;
     max-width: none;
   }
-  .k-invite h3 {
+  .k-invite-copy h3 {
     font-size: clamp(46px, 13.4vw, 72px);
   }
   .k-count {
@@ -2889,7 +2890,20 @@
     font-size: clamp(34px, 11.6vw, 64px);
   }
   .k-collage {
-    height: min(126vw, 640px);
+    height: min(158vw, 900px);
+  }
+  .k-collage > :nth-child(1) {
+    inset: 0 0 24%;
+  }
+  .k-collage > :nth-child(2) {
+    width: 45%;
+    height: 36%;
+  }
+  .k-collage > :nth-child(3) {
+    width: 57%;
+    height: 26%;
+    bottom: 5%;
+    right: 0;
   }
   .k-how {
     padding-top: 92px;
