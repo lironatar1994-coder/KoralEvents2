@@ -1,17 +1,19 @@
 import Link from "next/link";
 import { ArrowUpLeft } from "lucide-react";
 import { Header, Footer } from "@/components/Public";
+import { NightScene } from "@/components/NightScene";
 export default function NotFound() {
   return (
     <div className="public-site">
       <Header />
-      <main id="main" className="k-simple">
-        <h1>הרגע הזה לא נמצא.</h1>
-        <p>אולי הקישור השתנה, או שהערב כבר עבר.</p>
-        <Link className="k-btn k-btn-rose" href="/">
+      <NightScene
+        title="הרגע הזה לא נמצא."
+        text="אולי הקישור השתנה, או שהערב כבר עבר."
+      >
+        <Link className="k-btn k-btn-rose" href="/#events">
           לערבים הקרובים <ArrowUpLeft size={18} />
         </Link>
-      </main>
+      </NightScene>
       <Footer />
     </div>
   );

@@ -114,12 +114,15 @@ export default async function TicketPage({
                     </div>
                   )}
                 </div>
-                <span className="ticket-code" dir="ltr">
-                  {ticketCode(r.ticket_token)}
-                </span>
+                <p className="ticket-code-row">
+                  <small>קוד הכרטיס</small>
+                  <span className="ticket-code" dir="ltr">
+                    {ticketCode(r.ticket_token)}
+                  </span>
+                </p>
                 {!inside && (
                   <p className="ticket-note">
-                    <ScanLine size={16} />
+                    <ScanLine size={18} />
                     הציגי את המסך הזה בכניסה, ונסרוק אותו.
                   </p>
                 )}

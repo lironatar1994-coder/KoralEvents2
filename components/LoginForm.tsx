@@ -1,11 +1,12 @@
 "use client";
 import { appPath } from "@/lib/paths";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Eye, EyeOff, LockKeyhole } from "lucide-react";
+import { ArrowLeft, Eye, EyeOff } from "lucide-react";
 export function LoginForm({ next = "/admin" }: { next?: string }) {
   const router = useRouter();
+  const input = useRef<HTMLInputElement>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [show, setShow] = useState(false);
@@ -26,45 +27,52 @@ export function LoginForm({ next = "/admin" }: { next?: string }) {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ password }),
           });
-          const data = await r.json();
-          if (!r.ok) throw Error(data.error);
-          router.replace(next);
-          router.refresh();
-        } catch (e) {
+          if (r.ok) {
+            // Stay busy until the next page is here.
+            router.replace(next);
+            router.refresh();
+            return;
+          }
           setError(
-            e instanceof Error ? e.message : "לא הצלחנו להתחבר. נסי שוב.",
+            r.status === 401
+              ? "הסיסמה לא נכונה. אפשר ללחוץ על העין, לראות מה כתבת ולנסות שוב."
+              : (await r.json()).error,
           );
-        } finally {
-          setBusy(false);
+        } catch {
+          setError("לא הצלחנו להתחבר. בדקי את החיבור לאינטרנט ונסי שוב.");
         }
+        setBusy(false);
+        input.current?.select();
       }}
     >
-      <span className="login-lock">
-        <LockKeyhole size={24} />
-      </span>
-      <label>
-        הסיסמה שלך
-        <div className="password-input">
-          <input
-            name="password"
-            type={show ? "text" : "password"}
-            autoComplete="current-password"
-            required
-            maxLength={200}
-          />
-          <button
-            type="button"
-            className="icon-button"
-            aria-label={show ? "הסתרת סיסמה" : "הצגת סיסמה"}
-            onClick={() => setShow(!show)}
-          >
-            {show ? <EyeOff size={18} /> : <Eye size={18} />}
-          </button>
-        </div>
-      </label>
-      <p className="field-hint">נשארת מחוברת בטלפון הזה 30 יום.</p>
+      <label htmlFor="password">הסיסמה שלך</label>
+      <div className="password-input">
+        <input
+          ref={input}
+          id="password"
+          name="password"
+          type={show ? "text" : "password"}
+          dir="ltr"
+          autoComplete="current-password"
+          autoCapitalize="none"
+          spellCheck={false}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? "login-error" : undefined}
+          onChange={() => setError("")}
+          required
+          maxLength={200}
+        />
+        <button
+          type="button"
+          className="icon-button"
+          aria-label={show ? "הסתרת סיסמה" : "הצגת סיסמה"}
+          onClick={() => setShow(!show)}
+        >
+          {show ? <EyeOff size={20} /> : <Eye size={20} />}
+        </button>
+      </div>
       {error && (
-        <p role="alert" className="error-message">
+        <p role="alert" id="login-error" className="login-error">
           {error}
         </p>
       )}
@@ -75,6 +83,7 @@ export function LoginForm({ next = "/admin" }: { next?: string }) {
         {busy ? "נכנסת…" : "כניסה לניהול"}
         <ArrowLeft size={18} />
       </button>
+      <p className="login-note">נשארת מחוברת במכשיר הזה 30 יום.</p>
     </form>
   );
 }

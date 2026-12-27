@@ -1,4 +1,5 @@
 "use client";
+import { Minus, Plus } from "lucide-react";
 export function GuestStepper({
   value,
   onChange,
@@ -22,7 +23,7 @@ export function GuestStepper({
           disabled={value <= 1}
           onClick={() => onChange(Math.max(1, value - 1))}
         >
-          −
+          <Minus size={18} strokeWidth={2.25} />
         </button>
         <output aria-live="polite">
           <span key={value} className="guest-count">
@@ -35,7 +36,7 @@ export function GuestStepper({
           disabled={value >= max}
           onClick={() => onChange(Math.min(max, value + 1))}
         >
-          +
+          <Plus size={18} strokeWidth={2.25} />
         </button>
       </div>
       {hint && <small>{hint}</small>}

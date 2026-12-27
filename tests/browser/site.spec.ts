@@ -138,7 +138,7 @@ test("manager creates a flyer event, approves requests, handles capacity and pay
     buffer: png,
   });
   await expect(page.getByAltText("תצוגה מקדימה לתמונת האירוע")).toBeVisible();
-  await page.getByLabel("איך להציג את התמונה?").selectOption("contain");
+  await page.getByRole("radio", { name: /פלייר/ }).check();
   await page.getByLabel("שם האירוע", { exact: true }).fill("אירוע בדיקת דפדפן");
   await page.getByLabel("משפט קצר שעושה חשק").fill("בדיקה אוטומטית בלבד");
   await page.getByRole("button", { name: "הבא" }).click();
@@ -159,9 +159,14 @@ test("manager creates a flyer event, approves requests, handles capacity and pay
   await page.getByRole("button", { name: "תצוגה מקדימה", exact: true }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.getByRole("button", { name: "נראה מעולה, פרסום האירוע" }).click();
-  await expect(page).toHaveURL(/\/admin\/events\/[a-f0-9-]{36}$/);
-  const id = page.url().split("/").pop()!;
+  // The manager page celebrates a new evening (?published=1).
+  await expect(page).toHaveURL(/\/admin\/events\/[a-f0-9-]{36}(\?|$)/);
+  const id = new URL(page.url()).pathname.split("/").pop()!;
   const endpoint = `/api/admin/events/${id}`;
+  await page
+    .getByRole("dialog", { name: "האירוע באוויר!" })
+    .getByRole("button", { name: "סגירה" })
+    .click();
   await page.getByRole("button", { name: "עריכה מהירה" }).click();
   const sheet = page.getByRole("dialog");
   await expect(sheet).toBeVisible();

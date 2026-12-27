@@ -1,0 +1,1961 @@
+/* =====================================================================
+   One evening, managed from a phone: the event page, its sheets, and the
+   door check-in. Loaded after admin-theme.css, whose tokens it uses.
+   Type here is 13 / 14 / 16 for reading, the serif for names and numbers.
+   ===================================================================== */
+.admin-app {
+  --hair: #23161f17;
+  --edge: #23161f2b;
+  --rest: 0 1px 2px #23161f0a, 0 18px 40px -32px #23161f59;
+  --wa: #0f7a3f;
+  --wa-soft: #ddf5e6;
+  --wa-line: #1fa85c55;
+}
+.admin-app .manager-main {
+  padding-bottom: 96px;
+}
+.admin-app .manager-main > .back-link {
+  display: inline-flex;
+  min-height: 44px;
+  margin: 0 0 12px;
+}
+
+/* ---------- The event ---------- */
+.admin-app .mgr-hero {
+  display: grid;
+  grid-template-columns: 264px minmax(0, 1fr);
+  grid-template-rows: 1fr auto;
+  gap: 20px 36px;
+  margin-bottom: 32px;
+}
+.admin-app .mgr-hero-image {
+  grid-row: 1 / -1;
+  position: relative;
+  aspect-ratio: 4 / 3.1;
+  overflow: hidden;
+  border-radius: 24px;
+  background: var(--paper-3);
+  box-shadow: 0 28px 50px -34px #23161f99;
+}
+.admin-app .mgr-hero-image::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px #23161f1f;
+}
+.admin-app .mgr-hero-image img,
+.admin-app .mgr-hero-image .image-placeholder {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.admin-app .mgr-hero-image .image-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--paper-2);
+  color: var(--champagne);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+}
+.admin-app .mgr-hero-image .image-placeholder span {
+  color: var(--ink-mute);
+}
+.admin-app .mgr-hero-text {
+  align-self: end;
+  min-width: 0;
+}
+.admin-app .mgr-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.admin-app .mgr-badges .badge {
+  font-size: 13px;
+  line-height: 18px;
+  padding: 4px 12px;
+}
+.admin-app .mgr-badges .badge-qr {
+  gap: 6px;
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--edge);
+  color: var(--ink-soft);
+}
+.admin-app .mgr-badges .badge-qr::before {
+  display: none;
+}
+.admin-app .mgr-hero h1 {
+  margin: 12px 0 4px;
+  font-family: var(--display);
+  font-size: 44px;
+  font-weight: 700;
+  line-height: 1.06;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+/* The date and the place are a button too: a tap opens the quick edit. */
+.admin-app .manager-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 24px;
+  max-width: 100%;
+  min-height: 44px;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-soft);
+  font: 500 16px / 24px var(--font);
+  text-align: start;
+  cursor: pointer;
+}
+.admin-app .manager-facts > span {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+.admin-app .manager-facts svg {
+  flex-shrink: 0;
+  margin-top: 4px;
+  color: var(--champagne);
+}
+@media (hover: hover) and (pointer: fine) {
+  .admin-app .manager-facts:hover {
+    color: var(--rose-ink);
+  }
+}
+.admin-app .mgr-draft {
+  grid-column: 1 / -1;
+  grid-row: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 24px;
+  padding: 16px 20px 16px 16px;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow:
+    inset 0 0 0 1px var(--hair),
+    var(--rest);
+}
+.admin-app .mgr-draft p {
+  margin: 0;
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--ink-soft);
+}
+.admin-app .mgr-draft strong {
+  color: var(--text);
+}
+.admin-app .mgr-draft .button {
+  flex-shrink: 0;
+}
+.admin-app .mgr-actions {
+  display: flex;
+  gap: 8px;
+}
+.admin-app .mgr-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 20px;
+  border: 1px solid var(--edge);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--text);
+  font: 600 15px / 20px var(--font);
+  text-align: center;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    border-color 0.2s,
+    transform 0.2s var(--ease-out);
+}
+.admin-app .mgr-action svg {
+  flex-shrink: 0;
+  width: 18px;
+  color: var(--rose);
+}
+.admin-app .mgr-action.is-primary {
+  border-color: var(--rose);
+  background: var(--rose);
+  color: #fff;
+  box-shadow: 0 12px 24px -14px #c6405fcc;
+}
+.admin-app .mgr-action.is-primary svg {
+  color: inherit;
+}
+.admin-app .mgr-action:active {
+  transform: scale(0.97);
+}
+@media (hover: hover) and (pointer: fine) {
+  .admin-app .mgr-action:hover {
+    border-color: #23161f59;
+    background: var(--paper);
+  }
+  .admin-app .mgr-action.is-primary:hover {
+    border-color: var(--rose-deep);
+    background: var(--rose-deep);
+  }
+}
+
+/* ---------- How full the evening is ---------- */
+.admin-app .mgr-overview {
+  display: flex;
+  overflow: hidden;
+  border-radius: 24px;
+  background: #fff;
+  box-shadow:
+    inset 0 0 0 1px var(--hair),
+    var(--rest);
+}
+.admin-app .seats {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 24px 28px;
+}
+.admin-app .seats-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+.admin-app .seats-number {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0;
+}
+.admin-app .seats-number strong {
+  font-family: var(--display);
+  font-size: 56px;
+  font-weight: 700;
+  line-height: 0.86;
+  letter-spacing: -0.02em;
+}
+.admin-app .seats-number span {
+  white-space: nowrap;
+  font-size: 16px;
+  color: var(--ink-soft);
+}
+.admin-app .seats-left {
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+.admin-app .seats-left.is-full {
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: var(--rose-soft);
+  color: var(--rose-ink);
+}
+.admin-app .seats-bar {
+  display: flex;
+  gap: 2px;
+  height: 12px;
+  margin-top: 20px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--paper-2);
+}
+.admin-app .seats-bar i {
+  display: block;
+  height: 100%;
+  transition: width 0.5s var(--ease-out);
+}
+.admin-app .seats-bar .is-approved,
+.admin-app .seats-legend .is-approved::before {
+  background: #2f9e5f;
+}
+.admin-app .seats-bar .is-waiting,
+.admin-app .seats-legend .is-waiting::before {
+  background: repeating-linear-gradient(-45deg, #efc476 0 3px, #f8e2b6 3px 6px);
+}
+.admin-app .seats-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin: 12px 0 0;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--ink-soft);
+}
+.admin-app .seats-legend span::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-inline-end: 7px;
+  border-radius: 3px;
+}
+.admin-app .seats-note {
+  margin: 4px 0 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ink-soft);
+}
+.admin-app .seats-note button {
+  position: relative;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--rose-ink);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: #c6405f66;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+.admin-app .seats-note button::after {
+  content: "";
+  position: absolute;
+  inset: -12px -8px;
+}
+.admin-app .mgr-facts {
+  display: flex;
+  border-inline-start: 1px solid var(--hair);
+}
+.admin-app .mgr-fact {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  min-width: 148px;
+  padding: 16px 24px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.admin-app .mgr-fact + .mgr-fact {
+  border-inline-start: 1px solid var(--hair);
+}
+.admin-app .mgr-fact-number {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.admin-app .mgr-fact-number b {
+  font-family: var(--display);
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1;
+}
+/* A single fact is a line, not a tile. */
+.admin-app .count-1 .mgr-fact {
+  flex: 1;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+}
+.admin-app .mgr-fact-number small {
+  font-size: 13px;
+  color: var(--ink-mute);
+}
+.admin-app .mgr-fact-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+.admin-app .mgr-fact-label svg {
+  opacity: 0.55;
+}
+.admin-app .mgr-fact.is-hot {
+  background: #fdf5e3;
+}
+.admin-app .mgr-fact.is-hot :is(b, .mgr-fact-label) {
+  color: var(--warn);
+}
+.admin-app .mgr-fact.is-ok b {
+  color: var(--ok);
+}
+@media (hover: hover) and (pointer: fine) {
+  .admin-app .mgr-fact:hover {
+    background: var(--paper);
+  }
+  .admin-app .mgr-fact.is-hot:hover {
+    background: var(--warn-soft);
+  }
+}
+
+/* ---------- The guest list: heading, search, filters ---------- */
+.admin-app .guests-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 48px 0 8px;
+}
+.admin-app .guests-heading h2,
+.admin-app .mgr-tools h2 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+.admin-app .guests-heading .button {
+  white-space: nowrap;
+  min-height: 46px;
+  padding: 0 20px 0 24px;
+  gap: 8px;
+}
+.admin-app .guests-heading .button svg {
+  color: var(--rose);
+}
+.admin-app .guests-top {
+  scroll-margin-top: 73px;
+}
+.admin-app .guests-toolbar {
+  position: sticky;
+  top: 73px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 12px 20px;
+  margin-inline: -16px;
+  padding: 10px 16px;
+  background: #f4ede3f0;
+  backdrop-filter: blur(14px);
+}
+.admin-app .guests-search {
+  position: relative;
+  flex: 0 1 320px;
+  margin: 0;
+  order: 1;
+  margin-inline-start: auto;
+}
+.admin-app .guests-search > svg {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 16px;
+  margin-block: auto;
+  color: var(--ink-mute);
+  pointer-events: none;
+}
+.admin-app .guests-search input {
+  width: 100%;
+  min-height: 46px;
+  margin: 0;
+  padding: 0 46px;
+  border-radius: 999px;
+}
+.admin-app .guests-search button {
+  position: absolute;
+  inset-block: 1px;
+  inset-inline-end: 1px;
+  width: 44px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: none;
+  color: var(--ink-mute);
+  cursor: pointer;
+}
+.admin-app .guests-filters {
+  display: flex;
+  gap: 6px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.admin-app .guests-filters::-webkit-scrollbar {
+  display: none;
+}
+.admin-app .chip {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--edge);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink-soft);
+  font: 600 14px / 20px var(--font);
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    color 0.2s,
+    border-color 0.2s;
+}
+.admin-app .chip b {
+  font-weight: 700;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.admin-app .chip-pending b {
+  color: var(--warn);
+}
+.admin-app .chip.selected {
+  border-color: var(--text);
+  background: var(--text);
+  color: #fff;
+}
+.admin-app .chip.selected b {
+  color: #f0cf8c;
+}
+.admin-app .guests-tools {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  margin-top: 4px;
+}
+.admin-app .guests-tools span {
+  margin-inline-end: auto;
+  font-size: 14px;
+  color: var(--ink-mute);
+}
+.admin-app .guests-tools button,
+.admin-app .guest-group-heading button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--rose-ink);
+  font: 600 14px / 20px var(--font);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.admin-app .guests-tools button:last-child,
+.admin-app .guest-group-heading button {
+  margin-inline-end: -12px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .admin-app .chip:not(.selected):hover {
+    border-color: #23161f59;
+    color: var(--text);
+  }
+  .admin-app .guests-tools button:hover,
+  .admin-app .guest-group-heading button:hover {
+    background: #c6405f14;
+  }
+}
+
+/* ---------- The list itself: one paper sheet per group ---------- */
+.admin-app .guest-group + .guest-group {
+  margin-top: 28px;
+}
+.admin-app .guest-group-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-bottom: 4px;
+}
+.admin-app .guest-group-heading h3 {
+  margin: 0;
+  font: 700 16px / 24px var(--font);
+}
+.admin-app .guest-group-heading h3 span {
+  margin-inline-start: 2px;
+  color: var(--ink-mute);
+  font-weight: 500;
+}
+.admin-app .guest-group-heading p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--ink-mute);
+}
+.admin-app .guest-group-heading p::before {
+  content: "· ";
+}
+.admin-app .guest-group-heading button {
+  margin-inline-start: auto;
+}
+.admin-app .guest-panel {
+  overflow: hidden;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow:
+    inset 0 0 0 1px var(--hair),
+    var(--rest);
+}
+.admin-app .guest {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0 12px;
+  padding: 10px 12px 10px 20px;
+  padding-inline: 20px 12px;
+}
+.admin-app .guest + .guest {
+  border-top: 1px solid var(--hair);
+}
+.admin-app .guest[aria-busy] {
+  opacity: 0.6;
+}
+.admin-app .guest-id {
+  min-width: 0;
+}
+.admin-app .guest-name {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.admin-app .guest-name h4 {
+  margin: 0;
+  min-width: 0;
+  font: 700 17px / 24px var(--font);
+  overflow-wrap: anywhere;
+}
+.admin-app .guest-count-chip {
+  flex-shrink: 0;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--rose-soft);
+  color: var(--rose-ink);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 20px;
+  direction: ltr;
+}
+.admin-app .guest-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 14px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ink-mute);
+  font-variant-numeric: tabular-nums;
+}
+.admin-app .guest-status {
+  white-space: nowrap;
+  font-weight: 600;
+}
+.admin-app .guest-status::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-inline-end: 6px;
+  vertical-align: 2px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.admin-app .guest-status.status-approved,
+.admin-app .guest-status.status-inside {
+  color: var(--ok);
+}
+.admin-app .guest-status.status-pending {
+  color: var(--warn);
+}
+.admin-app .guest-status.status-waitlist {
+  color: var(--wait);
+}
+.admin-app .row-cancelled .guest-name h4 {
+  font-weight: 500;
+  color: var(--ink-mute);
+}
+/* Fixed columns, so the same step sits in the same place on every line. */
+.admin-app .guest-steps {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.admin-app .guest-step {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  background: none;
+  font: 600 14px / 20px var(--font);
+  white-space: nowrap;
+  cursor: pointer;
+}
+/* The pill is drawn a little smaller than the area that takes the tap. */
+.admin-app .guest-step::before {
+  content: "";
+  position: absolute;
+  inset: 3px 0;
+  z-index: -1;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px var(--edge);
+  transition:
+    background 0.2s,
+    box-shadow 0.2s;
+}
+.admin-app .guest-step:active::before {
+  background: var(--paper-2);
+}
+.admin-app .guest-step:disabled {
+  cursor: default;
+}
+.admin-app .guest-step.is-approve {
+  min-width: 148px;
+  color: var(--rose-ink);
+}
+.admin-app .guest-step.is-approve::before {
+  background: #fae9ed;
+  box-shadow: inset 0 0 0 1px #c6405f4d;
+}
+.admin-app .guest-step.is-whatsapp {
+  min-width: 148px;
+  color: var(--wa);
+}
+.admin-app .guest-step.is-whatsapp::before {
+  background: var(--wa-soft);
+  box-shadow: inset 0 0 0 1px var(--wa-line);
+}
+.admin-app .guest-step.is-told {
+  color: var(--ink-mute);
+}
+.admin-app .guest-step.is-told::before {
+  background: none;
+  box-shadow: none;
+}
+.admin-app .guest-step.is-ticket {
+  min-width: 96px;
+  color: var(--ink-soft);
+}
+.admin-app .guest-step.payment-toggle {
+  min-width: 104px;
+  color: var(--warn);
+}
+.admin-app .payment-toggle::before {
+  background: #fdf5e3;
+  box-shadow: inset 0 0 0 1px #e3a53b66;
+}
+.admin-app .payment-toggle i {
+  width: 13px;
+  height: 13px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+}
+.admin-app .payment-toggle.is-paid {
+  color: var(--ok);
+}
+.admin-app .payment-toggle.is-paid::before {
+  background: #fff;
+  box-shadow: inset 0 0 0 1px var(--hair);
+}
+.admin-app .guest-icons {
+  grid-column: 3;
+  display: flex;
+}
+.admin-app .guest-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition: background 0.2s;
+}
+@media (hover: hover) and (pointer: fine) {
+  .admin-app .guest-icon:hover {
+    background: var(--paper);
+    color: var(--rose-ink);
+  }
+  .admin-app .guest-step.is-approve:hover::before {
+    background: var(--rose-soft);
+  }
+  .admin-app .guest-step.is-whatsapp:hover::before {
+    background: #c9eed7;
+  }
+  .admin-app .guest-step.is-told:hover::before,
+  .admin-app .guest-step.is-ticket:hover::before {
+    background: var(--paper);
+  }
+}
+.admin-app .guests-empty {
+  margin-top: 12px;
+  border-radius: 24px;
+  gap: 8px;
+}
+.admin-app .guests-empty h3 {
+  margin: 8px 0 0;
+  overflow-wrap: anywhere;
+}
+.admin-app .guests-empty p {
+  margin: 0;
+  max-width: 34ch;
+  font-size: 16px;
+  line-height: 24px;
+}
+.admin-app .guests-empty .button {
+  margin-top: 12px;
+}
+
+/* ---------- The rare actions ---------- */
+.admin-app .mgr-tools {
+  margin-top: 56px;
+}
+.admin-app .mgr-tools h2 {
+  margin-bottom: 16px;
+  font-size: 24px;
+}
+.admin-app .mgr-tools-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  overflow: hidden;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow:
+    inset 0 0 0 1px var(--hair),
+    var(--rest);
+}
+.admin-app .mgr-tools-list button {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 20px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.admin-app .mgr-tools-list button + button {
+  border-inline-start: 1px solid var(--hair);
+}
+.admin-app .mgr-tool-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: var(--paper);
+  color: var(--rose-ink);
+}
+.admin-app .mgr-tools-list strong {
+  display: block;
+  font-size: 16px;
+  line-height: 24px;
+}
+.admin-app .mgr-tools-list small {
+  display: block;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ink-mute);
+}
+.admin-app .mgr-tools-list button > svg {
+  color: var(--ink-mute);
+}
+@media (hover: hover) and (pointer: fine) {
+  .admin-app .mgr-tools-list button:hover {
+    background: var(--panel-light);
+  }
+}
+
+/* ---------- Sheets ---------- */
+.admin-app .modal {
+  width: min(480px, calc(100% - 32px));
+  max-width: none;
+  max-height: min(760px, calc(100dvh - 48px));
+  padding: 0;
+  border: 0;
+  border-radius: 28px;
+  overflow: hidden;
+  background: #fff;
+  color: var(--text);
+  box-shadow: 0 40px 90px -30px #23161f8c;
+}
+.admin-app .modal[open] {
+  display: flex;
+  flex-direction: column;
+  animation: sheet-in 0.28s var(--ease-out);
+}
+.admin-app .modal::backdrop {
+  background: #1a11208c;
+  backdrop-filter: blur(3px);
+  animation: sheet-dim 0.28s ease-out;
+}
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.985);
+  }
+}
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes sheet-dim {
+  from {
+    opacity: 0;
+  }
+}
+.admin-app .modal-heading {
+  flex-shrink: 0;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  padding: 18px 28px 10px;
+  padding-inline-end: 16px;
+}
+.admin-app .modal-heading h2 {
+  margin: 0;
+  min-width: 0;
+  font-size: 26px;
+  font-family: var(--display);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  outline: none;
+  overflow-wrap: anywhere;
+}
+.admin-app .modal-heading .icon-button {
+  flex-shrink: 0;
+  align-self: flex-start;
+}
+.admin-app .modal-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 6px 28px 24px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.admin-app .modal-footer {
+  flex-shrink: 0;
+  display: grid;
+  gap: 10px;
+  padding: 16px 28px 24px;
+  border-top: 1px solid var(--hair);
+  background: #fff;
+}
+.admin-app .modal .button {
+  min-height: 52px;
+  font-size: 16px;
+  gap: 10px;
+}
+.admin-app .modal .error-message {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+}
+.admin-app .danger-button {
+  background: var(--rose-ink);
+  color: #fff;
+}
+.admin-app .danger-button:hover {
+  background: #741e34;
+}
+.admin-app .whatsapp-button svg {
+  color: #0b1a10;
+}
+
+/* Fields inside a sheet. */
+.admin-app .sheet-form label:not(.switch-row) {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 16px;
+  font-size: 14px;
+  line-height: 20px;
+}
+.admin-app .sheet-form label:not(.switch-row) small {
+  margin-inline-start: 4px;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--ink-mute);
+}
+.admin-app .sheet-form :is(input, select) {
+  margin: 0;
+}
+.admin-app .sheet-form input[dir="ltr"] {
+  text-align: right;
+}
+.admin-app .sheet-form fieldset {
+  min-width: 0;
+  margin: 0 0 20px;
+  padding: 0 0 12px;
+  border: 0;
+  border-bottom: 1px solid var(--hair);
+}
+.admin-app .sheet-form legend {
+  padding: 0;
+  margin-bottom: 12px;
+  font-family: var(--display);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 28px;
+}
+.admin-app .sheet-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.admin-app .sheet-hint {
+  margin: -8px 0 16px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ink-mute);
+}
+.admin-app .sheet-hint.is-date {
+  font-weight: 600;
+  color: var(--rose-ink);
+}
+.admin-app .segments {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 4px;
+  margin-bottom: 20px;
+  padding: 4px;
+  border-radius: 16px;
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1px var(--hair);
+}
+.admin-app .sheet-form .segments label:not(.switch-row) {
+  position: relative;
+  display: block;
+  margin: 0;
+}
+.admin-app .segments input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.admin-app .segments span {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  border-radius: 12px;
+  color: var(--ink-soft);
+  transition: background 0.2s;
+}
+.admin-app .segments input:checked + span {
+  background: #fff;
+  color: var(--text);
+  box-shadow:
+    inset 0 0 0 1px var(--hair),
+    0 4px 10px -6px #23161f66;
+}
+.admin-app .segments input:focus-visible + span {
+  outline: 2px solid var(--rose);
+  outline-offset: 1px;
+}
+.admin-app .sheet-form details {
+  margin-bottom: 8px;
+}
+.admin-app .sheet-form summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  font-weight: 600;
+  font-size: 16px;
+  list-style: none;
+  cursor: pointer;
+}
+.admin-app .sheet-form summary::-webkit-details-marker {
+  display: none;
+}
+.admin-app .sheet-form summary svg {
+  color: var(--ink-mute);
+  transition: transform 0.25s var(--ease-out);
+}
+.admin-app .sheet-form details[open] summary {
+  margin-bottom: 12px;
+}
+.admin-app .sheet-form details[open] summary svg {
+  transform: rotate(180deg);
+}
+/* Quiet lines of further actions inside a sheet. */
+.admin-app .sheet-rows {
+  overflow: hidden;
+  border-radius: 18px;
+  box-shadow: inset 0 0 0 1px var(--hair);
+}
+.admin-app .sheet-rows > * {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  padding: 0 16px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: 500 16px / 24px var(--font);
+  text-align: start;
+  cursor: pointer;
+}
+.admin-app .sheet-rows > * + * {
+  border-top: 1px solid var(--hair);
+}
+.admin-app .sheet-rows svg {
+  flex-shrink: 0;
+  color: var(--ink-mute);
+}
+.admin-app .sheet-rows .is-danger,
+.admin-app .sheet-rows .is-danger svg {
+  color: var(--rose-ink);
+}
+@media (hover: hover) and (pointer: fine) {
+  .admin-app .sheet-rows > :hover {
+    background: var(--panel-light);
+  }
+}
+
+/* A question before something that matters. */
+.admin-app .confirm-sheet {
+  width: min(420px, calc(100% - 32px));
+}
+.admin-app .confirm-body {
+  font-size: 16px;
+  line-height: 26px;
+  color: var(--ink-soft);
+}
+.admin-app .confirm-sheet .modal-footer {
+  border-top: 0;
+  padding-top: 0;
+}
+.admin-app .confirm-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.admin-app .confirm-actions .button {
+  padding-inline: 12px;
+}
+.admin-app .confirm-progress {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.admin-app .confirm-progress progress {
+  width: 100%;
+  height: 8px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 999px;
+  background: var(--paper-2);
+  accent-color: #2f9e5f;
+}
+.admin-app .confirm-progress progress::-webkit-progress-bar {
+  background: var(--paper-2);
+}
+.admin-app .confirm-progress progress::-webkit-progress-value {
+  border-radius: 999px;
+  background: #2f9e5f;
+}
+
+/* Sharing, and the moment an event goes live. */
+.admin-app .share-lead {
+  margin: 0 0 16px;
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--ink-soft);
+}
+.admin-app .share-bubble {
+  margin: 0 0 16px;
+  padding: 14px 16px 12px;
+  border-radius: 18px;
+  border-start-start-radius: 4px;
+  background: #e4f7e9;
+  color: #17301f;
+  font-size: 15px;
+  line-height: 23px;
+}
+.admin-app .share-bubble strong {
+  display: block;
+}
+.admin-app .share-bubble p {
+  margin: 0 0 8px;
+  white-space: pre-line;
+}
+.admin-app .share-bubble span {
+  color: var(--wa);
+  font-size: 14px;
+}
+.admin-app .share-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 4px;
+  padding-inline-start: 16px;
+  border-radius: 999px;
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1px var(--hair);
+}
+.admin-app .share-link > span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 14px;
+  color: var(--ink-mute);
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.admin-app .share-link button {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px var(--edge);
+  color: var(--text);
+  font: 600 14px / 20px var(--font);
+  cursor: pointer;
+}
+.admin-app .share-link.is-copied button {
+  color: var(--ok);
+}
+.admin-app .share-link + .error-message {
+  margin-top: 12px;
+}
+.admin-app .share-more {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 10px;
+}
+.admin-app .share-sheet.is-live .modal-heading h2 {
+  font-size: 34px;
+}
+.admin-app .live-picture {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  margin: 12px 0 18px;
+  border-radius: 20px;
+  background: var(--paper-3);
+}
+.admin-app .live-picture img {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
+}
+.admin-app .live-spark {
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  fill: var(--gold-2);
+  filter: drop-shadow(0 4px 10px #b98a3c66);
+  animation: live-spark 0.7s var(--ease-pop) both;
+}
+.admin-app .live-spark:nth-of-type(1) {
+  top: -16px;
+  right: 22px;
+  animation-delay: 0.25s;
+}
+.admin-app .live-spark:nth-of-type(2) {
+  bottom: -12px;
+  left: 26px;
+  width: 26px;
+  height: 26px;
+  animation-delay: 0.4s;
+}
+.admin-app .live-spark:nth-of-type(3) {
+  top: 24px;
+  left: -9px;
+  width: 18px;
+  height: 18px;
+  animation-delay: 0.52s;
+}
+@keyframes live-spark {
+  from {
+    opacity: 0;
+    transform: scale(0) rotate(-60deg);
+  }
+}
+
+/* Her ticket. */
+.admin-app .ticket-sheet-qr {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 20px 16px 14px;
+  border-radius: 20px;
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1px var(--hair);
+}
+.admin-app .ticket-sheet-code {
+  width: min(208px, 56vw);
+  height: auto;
+  border-radius: 14px;
+  color: var(--ink);
+}
+.admin-app .ticket-sheet-qr.is-inside .ticket-sheet-code {
+  opacity: 0.35;
+}
+.admin-app .ticket-sheet-qr .ticket-code {
+  font: 600 19px / 24px var(--font);
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: 0.12em;
+  color: var(--ink-mute);
+}
+.admin-app .ticket-sheet-note {
+  margin: 12px 0 16px;
+  font-size: 14px;
+  line-height: 20px;
+  text-align: center;
+  color: var(--ink-soft);
+}
+
+/* One guest. */
+.admin-app .guest-sheet-when {
+  margin: -6px 0 14px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ink-mute);
+}
+.admin-app .guest-sheet-contact {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 24px;
+}
+.admin-app .guest-sheet-contact .button {
+  min-height: 48px;
+}
+.admin-app .guest-sheet-contact .is-whatsapp svg {
+  color: var(--wa);
+}
+
+/* ---------- What just happened ---------- */
+.admin-app .toast-region {
+  position: fixed;
+  inset: auto 16px max(16px, env(safe-area-inset-bottom));
+  z-index: 60;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+.admin-app .toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: fit-content;
+  max-width: 560px;
+  min-height: 60px;
+  margin: 0;
+  padding: 8px 18px 8px 8px;
+  padding-inline: 18px 8px;
+  border: 0;
+  border-radius: 20px;
+  background: #23161f;
+  color: #fbf7f1;
+  box-shadow: 0 24px 50px -18px #23161fa6;
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 500;
+  animation: toast-in 0.32s var(--ease-out);
+}
+.admin-app .toast.error-message {
+  background: #741e34;
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+}
+.admin-app .toast p {
+  flex: 1;
+  margin: 0;
+}
+.admin-app .toast-icon {
+  display: grid;
+  color: #8fe0ae;
+}
+.admin-app .toast.error-message .toast-icon {
+  color: #ffd0da;
+}
+.admin-app .toast-action {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  color: #23161f;
+  font: 700 15px / 20px var(--font);
+  cursor: pointer;
+}
+.admin-app .toast-action.is-whatsapp {
+  background: #25d366;
+  color: #0b1a10;
+}
+.admin-app .toast-close {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-inline-start: -8px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  opacity: 0.75;
+  cursor: pointer;
+}
+.admin-app .toast :focus-visible {
+  outline-color: #fff;
+}
+
+/* ---------- Phones ---------- */
+@media (max-width: 900px) {
+  .admin-app .mgr-overview {
+    flex-direction: column;
+  }
+  .admin-app .mgr-facts {
+    border-inline-start: 0;
+    border-top: 1px solid var(--hair);
+  }
+  .admin-app .mgr-fact {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+}
+@media (max-width: 700px) {
+  .admin-app .manager-main > .back-link {
+    margin: -8px 0 4px;
+  }
+  .admin-app .mgr-hero {
+    grid-template-columns: 112px minmax(0, 1fr);
+    grid-template-rows: auto;
+    gap: 20px 16px;
+    margin-bottom: 20px;
+  }
+  .admin-app .mgr-hero-image {
+    grid-row: auto;
+    aspect-ratio: auto;
+    min-height: 144px;
+    border-radius: 20px;
+  }
+  .admin-app .mgr-hero-text {
+    align-self: center;
+  }
+  .admin-app .mgr-badges .badge {
+    padding-inline: 10px;
+  }
+  .admin-app .mgr-badges .badge-qr span {
+    display: none;
+  }
+  .admin-app .mgr-hero h1 {
+    margin: 10px 0 6px;
+    font-size: 30px;
+  }
+  .admin-app .manager-facts {
+    flex-direction: column;
+    align-items: flex-start;
+    font-size: 15px;
+    line-height: 22px;
+  }
+  .admin-app .manager-facts svg {
+    margin-top: 3px;
+  }
+  .admin-app .mgr-draft {
+    grid-row: auto;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 16px;
+  }
+  .admin-app .mgr-actions {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+  }
+  .admin-app .mgr-action {
+    flex-direction: column;
+    gap: 6px;
+    min-height: 68px;
+    padding: 10px 2px 9px;
+    border-color: var(--hair);
+    border-radius: 18px;
+    font-size: 13px;
+    line-height: 16px;
+    letter-spacing: -0.01em;
+  }
+  .admin-app .mgr-action svg {
+    width: 21px;
+    height: 21px;
+  }
+  .admin-app .seats {
+    padding: 20px 20px 18px;
+  }
+  .admin-app .seats-number strong {
+    font-size: 48px;
+  }
+  .admin-app .seats-bar {
+    margin-top: 16px;
+  }
+  .admin-app .mgr-fact {
+    padding: 14px 8px 14px 4px;
+    padding-inline: 20px 4px;
+  }
+  .admin-app .mgr-facts.count-3 .mgr-fact {
+    padding-inline: 14px 4px;
+  }
+  .admin-app .mgr-facts.count-4 {
+    flex-wrap: wrap;
+  }
+  .admin-app .mgr-facts.count-4 .mgr-fact {
+    flex-basis: 50%;
+  }
+  .admin-app .mgr-facts.count-4 .mgr-fact:nth-child(n + 3) {
+    border-top: 1px solid var(--hair);
+  }
+  .admin-app .mgr-facts.count-4 .mgr-fact:nth-child(3) {
+    border-inline-start: 0;
+  }
+  .admin-app .mgr-fact-number b {
+    font-size: 26px;
+  }
+  .admin-app .mgr-fact-label {
+    font-size: 13px;
+  }
+  .admin-app .guests-heading {
+    margin: 36px 0 6px;
+  }
+  .admin-app .guests-heading h2 {
+    font-size: 27px;
+  }
+  .admin-app .guests-heading .button {
+    width: auto;
+    min-height: 44px;
+    padding: 0 14px 0 18px;
+    padding-inline: 14px 18px;
+    font-size: 14px;
+  }
+  .admin-app .guests-top {
+    scroll-margin-top: 0;
+  }
+  /* The filters run to the edge of the screen, so a cut one reads as
+     "there is more", and fade out where they leave. */
+  .admin-app .guests-toolbar {
+    top: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    margin-inline: -20px;
+    padding: 8px 0 8px;
+  }
+  .admin-app .guests-search {
+    flex: none;
+    order: 0;
+    margin-inline: 20px;
+  }
+  .admin-app .guests-filters {
+    padding-inline: 20px 36px;
+    scroll-padding-inline: 20px 36px;
+    mask-image: linear-gradient(to left, #000 calc(100% - 36px), transparent);
+  }
+  .admin-app .chip {
+    padding: 0 14px;
+  }
+  .admin-app .guests-tools {
+    margin-top: 0;
+  }
+  .admin-app .guests-tools button {
+    padding: 0 8px;
+  }
+  .admin-app .guests-tools button:last-child {
+    margin-inline-end: -8px;
+  }
+  .admin-app .guest {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 2px 4px;
+    padding: 10px 14px 6px 6px;
+    padding-inline: 16px 6px;
+  }
+  .admin-app .guest-icons {
+    grid-column: 2;
+  }
+  .admin-app .guest-steps {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    gap: 6px;
+    padding-inline-end: 8px;
+  }
+  .admin-app .guest-step.guest-step {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 0 8px;
+    gap: 6px;
+  }
+  .admin-app .row-cancelled {
+    padding-bottom: 10px;
+  }
+  .admin-app .guest-when {
+    display: none;
+  }
+  .admin-app .guest-meta {
+    column-gap: 10px;
+  }
+  .admin-app .mgr-tools {
+    margin-top: 44px;
+  }
+  .admin-app .mgr-tools-list {
+    grid-template-columns: 1fr;
+  }
+  .admin-app .mgr-tools-list button {
+    padding: 14px 16px;
+  }
+  .admin-app .mgr-tools-list button + button {
+    border-inline-start: 0;
+    border-top: 1px solid var(--hair);
+  }
+
+  /* Sheets rise from the bottom, where her thumb is. */
+  .admin-app .modal,
+  .admin-app .confirm-sheet {
+    width: 100%;
+    max-height: calc(100dvh - 40px);
+    margin: auto 0 0;
+    border-radius: 28px 28px 0 0;
+    transition: transform 0.25s var(--ease-out);
+  }
+  .admin-app .modal[open] {
+    animation-name: sheet-up;
+    animation-duration: 0.34s;
+  }
+  .admin-app .modal-heading {
+    padding: 26px 20px 8px;
+    padding-inline-end: 10px;
+    touch-action: none;
+  }
+  .admin-app .modal-heading::before {
+    content: "";
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    width: 40px;
+    height: 4px;
+    margin-left: -20px;
+    border-radius: 999px;
+    background: #23161f33;
+  }
+  .admin-app .modal-body {
+    padding: 6px 20px 20px;
+  }
+  .admin-app .modal-footer {
+    padding: 12px 20px max(16px, env(safe-area-inset-bottom));
+  }
+  .admin-app .confirm-sheet .modal-footer {
+    padding-bottom: max(24px, env(safe-area-inset-bottom));
+  }
+  .admin-app .toast-region > div:not(:empty) {
+    width: 100%;
+  }
+  .admin-app .toast {
+    flex-wrap: wrap;
+    width: 100%;
+    max-width: none;
+    gap: 0 10px;
+    padding-inline: 16px 4px;
+  }
+  .admin-app .toast p {
+    flex-basis: 60%;
+  }
+  /* The next step gets its own line, as wide as a thumb likes. */
+  .admin-app .toast-action {
+    order: 1;
+    width: calc(100% - 12px);
+    min-height: 48px;
+    margin: 6px 0;
+    justify-content: center;
+    font-size: 16px;
+    border-radius: 14px;
+  }
+}
+@media (max-width: 350px) {
+  .admin-app .guests-tools {
+    justify-content: space-between;
+  }
+  .admin-app .guests-tools span,
+  .admin-app .guest-group-heading p,
+  .admin-app .guest-status > span {
+    display: none;
+  }
+  .admin-app .guests-tools button:first-of-type {
+    margin-inline-start: -8px;
+  }
+  .admin-app .guests-heading h2 {
+    font-size: 24px;
+  }
+  .admin-app .guests-heading .button {
+    padding-inline: 12px 14px;
+  }
+  .admin-app .mgr-hero {
+    grid-template-columns: 96px minmax(0, 1fr);
+  }
+  .admin-app .mgr-hero h1 {
+    font-size: 26px;
+  }
+  .admin-app .manager-facts svg {
+    display: none;
+  }
+  .admin-app .guest-step.guest-step {
+    padding: 0 5px;
+    gap: 4px;
+    font-size: 13px;
+  }
+  .admin-app .guest {
+    padding-inline: 14px 4px;
+  }
+}
+
+/* ---------- The door ---------- */
+.checkin-page .ticket-main {
+  padding-bottom: 32px;
+}
+.door-card {
+  width: 100%;
+  overflow: hidden;
+  border-radius: 28px;
+  background: var(--paper);
+  color: var(--ink);
+  text-align: center;
+  box-shadow: 0 40px 90px -30px #000000b3;
+  animation: ticket-rise 0.5s var(--ease-out) both;
+}
+.door-answer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 28px 20px 26px;
+  color: #fff;
+}
+.door-card.tone-ok .door-answer {
+  background: linear-gradient(#1f7a47, #186339);
+}
+.door-card.tone-warn .door-answer {
+  background: linear-gradient(#ecc373, #d9a94f);
+  color: #2a1a08;
+}
+.door-card.tone-bad .door-answer {
+  background: linear-gradient(#a3304b, #862640);
+}
+.door-mark {
+  display: grid;
+  place-items: center;
+  width: 80px;
+  height: 80px;
+  margin-bottom: 14px;
+  border-radius: 50%;
+  background: #fff;
+  color: #1f7a47;
+}
+.tone-warn .door-mark {
+  background: #2a1a08;
+  color: #ecc373;
+}
+.tone-bad .door-mark {
+  color: #a3304b;
+}
+.door-card.is-fresh .door-mark {
+  animation: door-pop 0.5s var(--ease-pop) both;
+}
+@keyframes door-pop {
+  from {
+    transform: scale(0.4);
+  }
+}
+.public-site .door-answer h1 {
+  font-size: clamp(32px, 9.6vw, 40px);
+  line-height: 1.1;
+}
+.door-answer p {
+  max-width: 30ch;
+  margin: 8px 0 0;
+  font-size: 17px;
+  line-height: 25px;
+}
+.door-body {
+  display: grid;
+  gap: 16px;
+  padding: 24px 20px 20px;
+}
+.door-guest {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+}
+.door-guest strong {
+  font-family: var(--display);
+  font-size: clamp(32px, 9.6vw, 40px);
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.door-seats {
+  padding: 6px 18px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--champagne);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 26px;
+}
+.door-other-day {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: #fbeccd;
+  color: #704800;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 22px;
+}
+.public-site .door-button {
+  width: 100%;
+  min-height: 72px;
+  font-size: 22px;
+}
+.door-next {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 18px;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px var(--line-paper);
+  text-align: start;
+}
+.door-next svg {
+  flex-shrink: 0;
+  color: var(--rose);
+}
+.door-next strong {
+  font-family: var(--display);
+  font-size: 22px;
+  line-height: 28px;
+}
+.door-next p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--ink-soft);
+}
+.door-undo {
+  justify-self: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  background: none;
+  color: var(--rose-ink);
+  font: 600 15px / 20px var(--font);
+  text-decoration: underline;
+  text-decoration-color: #c6405f66;
+  text-underline-offset: 5px;
+  cursor: pointer;
+}
+.door-card .error-message {
+  margin: 0;
+  padding: 12px 16px;
+  border: 1px solid #c6405f55;
+  border-radius: 14px;
+  background: #fbe4e8;
+  color: var(--rose-ink);
+  font-size: 15px;
+  line-height: 22px;
+}
+.door-facts {
+  margin: 0;
+  padding: 4px 20px;
+  border-top: 1px solid var(--line-paper);
+  background: var(--paper-2);
+}
+.door-facts > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 48px;
+  padding: 8px 0;
+}
+.door-facts > div + div {
+  border-top: 1px solid var(--line-paper);
+}
+.door-facts dt {
+  flex-shrink: 0;
+  font-size: 14px;
+  color: var(--ink-mute);
+}
+.door-facts dd {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 22px;
+  text-align: end;
+}
+.door-facts small {
+  display: block;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--ink-soft);
+}
+.door-facts a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-block: -8px;
+  color: var(--rose-ink);
+}
+.door-code {
+  font: 600 17px / 22px var(--font);
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: 0.1em;
+}

@@ -2,9 +2,11 @@ import { appPath } from "@/lib/paths";
 import type { Metadata } from "next";
 import "./globals.css";
 import "./typography.css";
-import "./dashboard.css";
 import "./site.css";
 import "./admin-theme.css";
+import "./admin-dashboard.css";
+import "./admin-manager.css";
+import "./guide.css";
 import "./ticket.css";
 export const metadata: Metadata = {
   metadataBase: new URL(

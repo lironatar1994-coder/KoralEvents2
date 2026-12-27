@@ -1,0 +1,137 @@
+import { test, expect } from "@playwright/test";
+
+test.beforeAll(() => {
+  if (!process.env.DATABASE_PATH?.endsWith("demo.sqlite"))
+    throw Error("Browser tests must run against local demo.sqlite.");
+});
+
+/*
+ * Regression: the approval message of a guest who was already approved when
+ * the page loaded used to carry "/events/…" with no domain, a dead link.
+ */
+test("links in the approval message carry the public address on a fresh load", async ({
+  page,
+}) => {
+  const problems: string[] = [];
+  page.on("console", (m) => m.type() === "error" && problems.push(m.text()));
+  page.on("pageerror", (e) => problems.push(e.message));
+  await page.goto("/admin/login");
+  await page.getByLabel("הסיסמה שלך").fill(process.env.ADMIN_PASSWORD!);
+  await page.getByRole("button", { name: "כניסה לניהול" }).click();
+  await expect(page).toHaveURL(/\/admin$/);
+  const origin = process.env.APP_ORIGIN!;
+  const headers = { Origin: origin };
+  const { id } = await (
+    await page.request.post("/api/admin/events", {
+      headers,
+      data: {
+        title: "בדיקת קישורים",
+        starts_at: new Date(Date.now() + 86400000 * 30).toISOString(),
+        location: "אולם בדיקה",
+        price: 0,
+        capacity: null,
+        image: "",
+        image_mode: "cover",
+        state: "draft",
+        category: "בדיקה",
+        qr_enabled: true,
+      },
+    })
+  ).json();
+  const endpoint = `/api/admin/events/${id}`;
+  await page.request.post(`${endpoint}/registrations`, {
+    headers,
+    data: { name: "אורחת מאושרת", phone: "0509999921", guests: 1 },
+  });
+  const [row] = await (
+    await page.request.get(`${endpoint}/registrations`)
+  ).json();
+  await page.request.patch(`${endpoint}/registrations/${row.id}`, {
+    headers,
+    data: { ...row, status: "approved" },
+  });
+  problems.length = 0;
+  await page.goto(`/admin/events/${id}`, { waitUntil: "networkidle" });
+  const href = await page
+    .getByRole("link", { name: "שליחת אישור בוואטסאפ" })
+    .getAttribute("href");
+  const text = new URL(href!).searchParams.get("text");
+  expect(text).toContain(`${origin}/events/${id}`);
+  expect(text).toContain(`${origin}/tickets/${row.ticket_token}`);
+  expect(problems).toEqual([]);
+  const event = await (await page.request.get(endpoint)).json();
+  await page.request.patch(endpoint, {
+    headers,
+    data: { ...event, state: "archived" },
+  });
+});
+
+/*
+ * Regression: two quick taps on different rows overlap. A late answer to the
+ * first one used to redraw old rows, and the next edit saved the old payment
+ * mark back over the new one.
+ */
+test("a slow answer never redraws rows as they were before a newer tap", async ({
+  page,
+}) => {
+  await page.goto("/admin/login");
+  await page.getByLabel("הסיסמה שלך").fill(process.env.ADMIN_PASSWORD!);
+  await page.getByRole("button", { name: "כניסה לניהול" }).click();
+  await expect(page).toHaveURL(/\/admin$/);
+  const headers = { Origin: process.env.APP_ORIGIN! };
+  const { id } = await (
+    await page.request.post("/api/admin/events", {
+      headers,
+      data: {
+        title: "בדיקת לחיצות מהירות",
+        starts_at: new Date(Date.now() + 86400000 * 30).toISOString(),
+        location: "אולם בדיקה",
+        price: 50,
+        capacity: null,
+        image: "",
+        image_mode: "cover",
+        state: "draft",
+        category: "בדיקה",
+      },
+    })
+  ).json();
+  const endpoint = `/api/admin/events/${id}`;
+  for (const [name, phone] of [
+    ["ראשונה בתור", "0509999931"],
+    ["שנייה בתור", "0509999932"],
+  ])
+    await page.request.post(`${endpoint}/registrations`, {
+      headers,
+      data: { name, phone, guests: 1 },
+    });
+  for (const row of await (
+    await page.request.get(`${endpoint}/registrations`)
+  ).json())
+    await page.request.patch(`${endpoint}/registrations/${row.id}`, {
+      headers,
+      data: { ...row, status: "approved" },
+    });
+  await page.goto(`/admin/events/${id}`, { waitUntil: "networkidle" });
+  // Hold back only the first refresh, with the rows as they were then.
+  let first = true;
+  await page.route(`**${endpoint}/registrations`, async (route) => {
+    const response = await route.fetch();
+    if (first) {
+      first = false;
+      await new Promise((r) => setTimeout(r, 1500));
+    }
+    await route.fulfill({ response });
+  });
+  const mark = (name: string) =>
+    page.getByRole("button", { name: `${name}: לא שולם` }).click();
+  await mark("ראשונה בתור");
+  await expect.poll(() => first).toBe(false);
+  await mark("שנייה בתור");
+  await page.waitForTimeout(2000);
+  await expect(page.locator(".payment-toggle.is-paid")).toHaveCount(2);
+  const event = await (await page.request.get(endpoint)).json();
+  await page.request.patch(endpoint, {
+    headers,
+    data: { ...event, state: "archived" },
+  });
+});

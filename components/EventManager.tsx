@@ -1,102 +1,142 @@
 "use client";
-import { appPath } from "@/lib/paths";
-
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
-  ArrowRight,
-  ArrowUpLeft,
-  Plus,
-  Search,
-  Check,
-  Pencil,
-  Zap,
-  Share2,
-  Copy,
   Archive,
-  LockKeyhole,
-  Unlock,
-  MessageCircle,
-  Trash2,
-  Users,
-  Phone,
-  MoreHorizontal,
+  ArrowRight,
+  Check,
   CheckCheck,
   ClipboardCopy,
   Download,
-  QrCode as QrIcon,
-  DoorOpen,
-  Link2,
-  ExternalLink,
+  LockKeyhole,
+  Plus,
+  Search,
+  Send,
+  Share2,
+  Trash2,
+  Unlock,
+  UserMinus,
+  Users,
+  X,
 } from "lucide-react";
 import {
-  KoralEvent,
-  Registration,
-  RegistrationState,
-  dateLabel,
-  timeLabel,
-  eventStateLabels,
+  type EventState,
+  type KoralEvent,
+  type Registration,
   statusLabels,
 } from "@/lib/types";
 import { api } from "@/lib/client";
-import { EventImage } from "./Public";
-import { Modal } from "./Modal";
-import { GuestStepper } from "./GuestStepper";
+import { ConfirmDialog, type Question } from "./ConfirmDialog";
 import { QuickEdit, type QuickField } from "./QuickEdit";
-import { QrCode } from "./QrCode";
-import { ticketPath, ticketCode } from "@/lib/tickets";
+import { Toast, type ToastMessage } from "./Toast";
+import { EventHero } from "./manager/EventHero";
+import { EventTools } from "./manager/EventTools";
+import { GuestRow } from "./manager/GuestRow";
+import { type GuestForm, GuestSheet } from "./manager/GuestSheet";
+import { Overview } from "./manager/Overview";
+import { ShareSheet } from "./manager/ShareSheet";
+import { TicketSheet } from "./manager/TicketSheet";
+import { WhatsAppIcon } from "./manager/WhatsAppIcon";
+import { approvalMessage, phoneLabel, whatsappTo } from "./manager/messages";
+import {
+  type GuestFilter,
+  filterLabels,
+  groupTitles,
+  guestStates,
+  inFilter,
+  isFull,
+  matches,
+} from "./manager/roster";
+import { useTold } from "./manager/useTold";
+
+type Sheet =
+  | { kind: "guest"; row: Registration | null }
+  | { kind: "ticket"; row: Registration }
+  | { kind: "quick"; focus?: QuickField }
+  | { kind: "share"; live?: boolean };
+type Ask = Question & { run: () => Promise<void> };
+
+const seats = (rows: Registration[]) =>
+  rows.reduce((sum, r) => sum + r.guests, 0);
+
 export function EventManager({
   initialEvent,
   initialRegistrations,
   initialFilter = "all",
+  origin,
+  past = false,
+  justPublished = false,
 }: {
   initialEvent: KoralEvent;
   initialRegistrations: Registration[];
   initialFilter?: "all" | "pending";
+  /** Public address of the site: every link that is sent starts with it. */
+  origin: string;
+  past?: boolean;
+  justPublished?: boolean;
 }) {
   const router = useRouter();
   const [event, setEvent] = useState(initialEvent);
   const [rows, setRows] = useState(initialRegistrations);
-  const [filter, setFilter] = useState<string>(initialFilter);
+  const [filter, setFilter] = useState<GuestFilter>(initialFilter);
   const [search, setSearch] = useState("");
+  const [sheet, setSheet] = useState<Sheet | null>(
+    justPublished ? { kind: "share", live: true } : null,
+  );
+  const [ask, setAsk] = useState<Ask | null>(null);
+  const [toast, setToast] = useState<ToastMessage | null>(null);
   const [busy, setBusy] = useState(false);
+  const [busyRows, setBusyRows] = useState<string[]>([]);
   const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
-  const [editing, setEditing] = useState<Registration | "new" | null>(null);
-  const [quick, setQuick] = useState<QuickField | null>(null);
-  const [guests, setGuests] = useState(1);
-  const [ticketFor, setTicketFor] = useState<Registration | null>(null);
-  const origin = typeof window !== "undefined" ? window.location.origin : "";
-  const ticketLink = (row: Registration) =>
-    `${origin}${ticketPath(row.ticket_token)}`;
-  const ticketMessage = (row: Registration) =>
-    `היי ${row.name}, הנה כרטיס הכניסה שלך ל״${event.title}״ 🎟️\n${ticketLink(row)}\nשמרי את הקישור. בכניסה מציגות את קוד ה-QR שבמסך, וזהו.\nנפגשות ב-${dateLabel(event.starts_at)} בשעה ${timeLabel(event.starts_at)}, ${event.location}.\n״אישה לאישה מלכה״`;
-  const whatsapp = (row: Registration, text: string) =>
-    `https://wa.me/972${row.phone.slice(1)}?text=${encodeURIComponent(text)}`;
-  function open(target: Registration | "new") {
-    setError("");
-    setGuests(target === "new" ? 1 : target.guests);
-    setEditing(target);
-  }
+  const [progress, setProgress] = useState<{
+    done: number;
+    total: number;
+  } | null>(null);
+  const told = useTold(event.id);
+  const listTop = useRef<HTMLDivElement>(null);
+  const latestRefresh = useRef(0);
   const base = `/api/admin/events/${event.id}`;
+
+  // The celebration belongs to one moment: a reload shows the plain page.
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (!url.searchParams.has("published")) return;
+    url.searchParams.delete("published");
+    window.history.replaceState(null, "", url);
+  }, []);
+
   async function refresh() {
+    // Quick taps on several rows overlap. Only the newest answer may be drawn:
+    // an older one would show rows as they were and the next save would send
+    // them back.
+    const mine = ++latestRefresh.current;
     const [e, r] = await Promise.all([
       api<KoralEvent>(base),
       api<Registration[]>(`${base}/registrations`),
     ]);
+    if (mine !== latestRefresh.current) return r;
     setEvent(e);
     setRows(r);
     router.refresh();
+    return r;
   }
-  async function action(fn: () => Promise<unknown>, message: string) {
+  function openSheet(next: Sheet) {
+    setError("");
+    setToast(null);
+    setSheet(next);
+  }
+  /** Work inside a sheet or a question: its error shows up right there. */
+  async function run(work: () => Promise<unknown>, done?: ToastMessage) {
     setBusy(true);
     setError("");
-    setNotice("");
+    setToast(null);
     try {
-      await fn();
+      await work();
       await refresh();
-      setNotice(message);
+      setAsk(null);
+      setSheet(null);
+      if (done) setToast(done);
       return true;
     } catch (e) {
       setError((e as Error).message);
@@ -105,817 +145,657 @@ export function EventManager({
       setBusy(false);
     }
   }
-  async function update(row: Registration, changes: Partial<Registration>) {
-    await action(
-      () =>
-        api(`${base}/registrations/${row.id}`, "PATCH", { ...row, ...changes }),
-      "הפרטים עודכנו",
-    );
-  }
-  const order: Record<string, number> = {
-    pending: 0,
-    approved: 1,
-    waitlist: 2,
-    cancelled: 3,
-  };
-  const visible = [...rows]
-    .sort(
-      (a, b) =>
-        order[a.status] - order[b.status] ||
-        b.created_at.localeCompare(a.created_at),
-    )
-    .filter(
-      (r) =>
-        (filter === "all" ||
-          (filter === "unpaid"
-            ? !r.paid && r.status === "approved"
-            : filter === "inside"
-              ? Boolean(r.checked_in_at)
-              : r.status === filter)) &&
-        `${r.name} ${r.phone}`.includes(search.trim()),
-    );
-  async function share() {
-    const url = `${location.origin}${appPath(`/events/${event.id}`)}`;
+  /** A tap on one row: only that row waits, errors float at the bottom. */
+  async function tapRow(
+    row: Registration,
+    changes: Partial<Registration>,
+    done: ToastMessage,
+  ) {
+    setBusyRows((ids) => [...ids, row.id]);
+    setToast(null);
     try {
-      if (navigator.share) await navigator.share({ title: event.title, url });
-      else {
-        await navigator.clipboard.writeText(url);
-        setNotice("הקישור הועתק. אפשר לשלוח אותו למשתתפות.");
-      }
+      await api(`${base}/registrations/${row.id}`, "PATCH", {
+        ...row,
+        ...changes,
+      });
+      await refresh();
+      setToast(done);
     } catch (e) {
-      if ((e as Error).name !== "AbortError")
-        setError(
-          "לא ניתן לשתף כרגע. אפשר לפתוח את עמוד האירוע ולהעתיק את הכתובת.",
-        );
+      const text = (e as Error).message;
+      setToast({
+        text,
+        error: true,
+        action: isFull(text) ? moreSeats : undefined,
+      });
+    } finally {
+      setBusyRows((ids) => ids.filter((id) => id !== row.id));
     }
   }
+  const moreSeats = {
+    label: "הוספת מקומות",
+    onClick: () => openSheet({ kind: "quick", focus: "capacity" }),
+  };
+  const approvalHref = (row: Registration) =>
+    whatsappTo(row.phone, approvalMessage(event, row, origin));
+  function approve(row: Registration) {
+    told.forget(row.id);
+    return tapRow(
+      row,
+      { status: "approved" },
+      {
+        text: `${row.name} אושרה. לשלוח לה אישור?`,
+        action: {
+          label: "וואטסאפ",
+          icon: <WhatsAppIcon size={17} />,
+          whatsapp: true,
+          href: approvalHref({ ...row, status: "approved" }),
+          onClick: () => {
+            told.add(row.id);
+            setToast(null);
+          },
+        },
+      },
+    );
+  }
+
+  /* ---------- Questions before anything that matters ---------- */
+  const setState = (state: EventState) => () =>
+    api(base, "PATCH", { ...event, state });
+  const askPublish = () =>
+    setAsk({
+      title: "לפרסם את האירוע?",
+      body: "הערב יופיע באתר, וההרשמה תיפתח.",
+      confirm: "פרסום האירוע",
+      icon: <Send size={18} />,
+      run: async () => {
+        if (await run(setState("published")))
+          setSheet({ kind: "share", live: true });
+      },
+    });
+  const askReopen = () =>
+    setAsk({
+      title: "לפתוח את ההרשמה?",
+      body: "האירוע יופיע באתר, ואפשר יהיה להירשם אליו.",
+      confirm: "פתיחת ההרשמה",
+      icon: <Unlock size={18} />,
+      run: async () => {
+        await run(setState("published"), { text: "ההרשמה פתוחה" });
+      },
+    });
+  const askClose = () =>
+    setAsk({
+      title: "לסגור את ההרשמה?",
+      body: "עמוד האירוע נשאר באתר, אבל אי אפשר להירשם. תוכלי לפתוח שוב מתי שתרצי.",
+      confirm: "סגירת ההרשמה",
+      icon: <LockKeyhole size={18} />,
+      run: async () => {
+        await run(setState("closed"), { text: "ההרשמה נסגרה" });
+      },
+    });
+  const askArchive = () =>
+    setAsk({
+      title: "להעביר לארכיון?",
+      body: "האירוע יורד מהאתר. רשימת המשתתפות נשמרת, ואפשר לפרסם אותו שוב.",
+      confirm: "העברה לארכיון",
+      danger: true,
+      icon: <Archive size={18} />,
+      run: async () => {
+        await run(setState("archived"), { text: "האירוע עבר לארכיון" });
+      },
+    });
+  const askCancelGuest = (row: Registration) =>
+    setAsk({
+      title: `לבטל את ההרשמה של ${row.name}?`,
+      body: `${row.status === "approved" ? "המקום שלה מתפנה. " : ""}היא נשארת ברשימה תחת ״בוטלו״. האתר לא שולח לה הודעה.`,
+      confirm: "ביטול ההרשמה",
+      keep: "להשאיר אותה",
+      danger: true,
+      icon: <UserMinus size={18} />,
+      run: async () => {
+        await run(
+          () =>
+            api(`${base}/registrations/${row.id}`, "PATCH", {
+              ...row,
+              status: "cancelled",
+            }),
+          { text: `ההרשמה של ${row.name} בוטלה` },
+        );
+      },
+    });
+  const askRemove = (row: Registration) =>
+    setAsk({
+      title: `להסיר את ${row.name} לצמיתות?`,
+      body: "השם, הטלפון וסימון התשלום יימחקו. אי אפשר לשחזר אותם.",
+      confirm: "הסרה לצמיתות",
+      keep: "להשאיר אותה",
+      danger: true,
+      icon: <Trash2 size={18} />,
+      run: async () => {
+        await run(() => api(`${base}/registrations/${row.id}`, "DELETE"), {
+          text: `${row.name} הוסרה מהרשימה`,
+        });
+      },
+    });
+  function askApproveAll(pending: Registration[]) {
+    // First come, first served, in case the seats run out on the way.
+    const queue = [...pending].sort((a, b) =>
+      a.created_at.localeCompare(b.created_at),
+    );
+    const wanted = seats(queue);
+    const left =
+      event.capacity === null
+        ? null
+        : Math.max(0, event.capacity - event.approved);
+    setAsk({
+      title: `לאשר את כל ${queue.length} הממתינות?`,
+      body:
+        left !== null && wanted > left
+          ? `הן ביקשו ${wanted} מקומות, ונשארו ${left}. נאשר לפי סדר ההרשמה, עד שהמקומות נגמרים.`
+          : "אחרי האישור אפשר לשלוח לכל אחת הודעה בוואטסאפ.",
+      confirm: "אישור כולן",
+      icon: <CheckCheck size={18} />,
+      run: async () => {
+        setBusy(true);
+        setError("");
+        setToast(null);
+        let done = 0;
+        let stopped = "";
+        for (const row of queue) {
+          setProgress({ done, total: queue.length });
+          try {
+            await api(`${base}/registrations/${row.id}`, "PATCH", {
+              ...row,
+              status: "approved",
+            });
+            told.forget(row.id);
+            done++;
+          } catch (e) {
+            stopped = (e as Error).message;
+            break;
+          }
+        }
+        await refresh().catch(() => undefined);
+        setProgress(null);
+        setBusy(false);
+        setAsk(null);
+        if (!stopped) {
+          setFilter("approved");
+          setToast({
+            text: `${done} משתתפות אושרו. עכשיו אפשר לשלוח להן אישור.`,
+          });
+        } else
+          setToast({
+            error: true,
+            text: isFull(stopped)
+              ? `אושרו ${done} מתוך ${queue.length}, והמקומות נגמרו. השאר עדיין ממתינות.`
+              : `אושרו ${done} מתוך ${queue.length}. ${stopped}`,
+            action: isFull(stopped) ? moreSeats : undefined,
+          });
+      },
+    });
+  }
+
+  /* ---------- Guests ---------- */
+  async function saveGuest(row: Registration | null, form: GuestForm) {
+    if (row) {
+      await run(
+        () =>
+          api(`${base}/registrations/${row.id}`, "PATCH", {
+            ...form,
+            paid: row.paid,
+          }),
+        { text: "הפרטים נשמרו" },
+      );
+      return;
+    }
+    const before = new Set(rows.map((r) => r.id));
+    setBusy(true);
+    setError("");
+    try {
+      await api(`${base}/registrations`, "POST", form);
+      const added = (await refresh()).find((r) => !before.has(r.id));
+      setSheet(null);
+      setToast(
+        added?.status === "pending"
+          ? {
+              text: `${added.name} נוספה. לאשר אותה כבר עכשיו?`,
+              action: { label: "אישור", onClick: () => void approve(added) },
+            }
+          : { text: `${form.name} נוספה לרשימת ההמתנה, כי הערב מלא` },
+      );
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function duplicate() {
+    setBusy(true);
+    setToast(null);
+    try {
+      const { id } = await api<{ id: string }>("/api/admin/events", "POST", {
+        ...event,
+        title: `${event.title.slice(0, 113)} (עותק)`,
+        state: "draft",
+      });
+      router.push(`/admin/events/${id}/edit`);
+    } catch (e) {
+      setToast({ text: (e as Error).message, error: true });
+      setBusy(false);
+    }
+  }
+
+  const count = (key: GuestFilter) =>
+    rows.filter((r) => inFilter(r, key)).length;
+  const filters = (
+    [
+      "all",
+      "pending",
+      "approved",
+      ...(event.price > 0 ? ["unpaid"] : []),
+      "waitlist",
+      ...(event.qr_enabled ? ["inside"] : []),
+      "cancelled",
+    ] as GuestFilter[]
+  ).filter((key) => key === "all" || key === filter || count(key) > 0);
+  const found = rows
+    .filter((r) => matches(r, search))
+    .sort((a, b) => b.created_at.localeCompare(a.created_at));
+  const groups = (filter === "all" ? guestStates : [filter])
+    .map((key) => ({ key, rows: found.filter((r) => inFilter(r, key)) }))
+    .filter((group) => group.rows.length > 0);
+  const visible = groups.flatMap((group) => group.rows);
+  // Someone who cancelled should not get the message about the evening.
+  const reachable =
+    filter === "cancelled"
+      ? visible
+      : visible.filter((r) => r.status !== "cancelled");
+
+  function show(next: GuestFilter, jump = false) {
+    setFilter(next);
+    const top = listTop.current?.getBoundingClientRect().top ?? 0;
+    if (jump || top < 0)
+      requestAnimationFrame(() =>
+        listTop.current?.scrollIntoView({
+          block: "start",
+          behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+            ? "auto"
+            : "smooth",
+        }),
+      );
+  }
+  async function copyPhones() {
+    try {
+      await navigator.clipboard.writeText(
+        reachable.map((r) => r.phone).join("\n"),
+      );
+      setToast({
+        text: `${reachable.length === 1 ? "מספר אחד הועתק" : `${reachable.length} מספרים הועתקו`}. אפשר להדביק אותם בוואטסאפ.`,
+      });
+    } catch {
+      setToast({ text: "לא הצלחנו להעתיק. נסי שוב.", error: true });
+    }
+  }
+  function exportList() {
+    const lines = [
+      [
+        "שם",
+        "טלפון",
+        "מקומות",
+        "מצב",
+        ...(event.price > 0 ? ["שולם"] : []),
+        ...(event.qr_enabled ? ["נכנסה"] : []),
+        "נרשמה",
+      ],
+      ...visible.map((r) => [
+        r.name,
+        phoneLabel(r.phone),
+        r.guests,
+        statusLabels[r.status],
+        ...(event.price > 0 ? [r.paid ? "כן" : "לא"] : []),
+        ...(event.qr_enabled ? [r.checked_in_at ? "כן" : "לא"] : []),
+        new Date(r.created_at).toLocaleString("he-IL", {
+          timeZone: "Asia/Jerusalem",
+        }),
+      ]),
+    ];
+    // Names come from a public form: never let Excel run one as a formula.
+    const cell = (value: string | number) =>
+      `"${String(value)
+        .replace(/^[=+\-@\t]/, "'$&")
+        .replace(/"/g, '""')}"`;
+    const csv = "\ufeff" + lines.map((l) => l.map(cell).join(",")).join("\r\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(
+      new Blob([csv], { type: "text/csv;charset=utf-8" }),
+    );
+    a.download = `${event.title} - משתתפות.csv`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+    setToast({ text: "הקובץ ירד למכשיר. הוא נפתח באקסל." });
+  }
+
+  // The guided tour points at the first of each button.
+  const first = (test: (r: Registration) => boolean) => visible.find(test)?.id;
+  const tourRows: Record<string, string | undefined> = {
+    approve: first((r) => r.status === "pending" || r.status === "waitlist"),
+    whatsapp: first((r) => r.status === "approved"),
+    paid: first((r) => r.status === "approved"),
+    "qr-ticket": first((r) => r.status === "approved"),
+    more: visible[0]?.id,
+  };
+
   return (
-    <main id="main" className="admin-main">
+    <main id="main" className="admin-main manager-main">
       <Link href="/admin" className="back-link">
         <ArrowRight size={17} />
         כל האירועים
       </Link>
-      <section className="manager-hero">
-        <div className="manager-hero-image">
-          <EventImage event={event} />
-        </div>
-        <div>
-          <div className="manager-badges">
-            <span className={`badge state-${event.state}`}>
-              {eventStateLabels[event.state]}
-            </span>
-            {event.qr_enabled && (
-              <span className="badge badge-qr">
-                <QrIcon size={11} /> כניסה עם QR
-              </span>
-            )}
-          </div>
-          <h1>{event.title}</h1>
-          <button
-            type="button"
-            className="manager-facts"
-            onClick={() => setQuick("starts_at")}
-            title="עריכה מהירה של התאריך והמקום"
-          >
-            <span>
-              {dateLabel(event.starts_at)} · {timeLabel(event.starts_at)} ·{" "}
-              {event.location}
-            </span>
-            <Pencil size={13} aria-hidden="true" />
-          </button>
-          <div className="manager-hero-actions">
-            <button
-              type="button"
-              className="button gold-button small-button"
-              onClick={() => setQuick("starts_at")}
-            >
-              <Zap size={16} />
-              עריכה מהירה
-            </button>
-            <Link
-              className="button outline-button small-button"
-              href={`/admin/events/${event.id}/edit`}
-            >
-              <Pencil size={16} />
-              עריכת האירוע
-            </Link>
-            {(event.state === "published" || event.state === "closed") && (
-              <>
+      <EventHero
+        event={event}
+        past={past}
+        busy={busy}
+        onShare={() => openSheet({ kind: "share" })}
+        onQuickEdit={() => openSheet({ kind: "quick" })}
+        onPublish={askPublish}
+      />
+      <Overview
+        event={event}
+        rows={rows}
+        onShow={(key) => show(key, true)}
+        onAddSeats={() => openSheet({ kind: "quick", focus: "capacity" })}
+      />
+      <div className="guests-heading">
+        <h2>המשתתפות</h2>
+        <button
+          type="button"
+          className="button outline-button"
+          data-tour="add-guest"
+          onClick={() => openSheet({ kind: "guest", row: null })}
+        >
+          <Plus size={18} />
+          הוספת משתתפת
+        </button>
+      </div>
+      <div ref={listTop} className="guests-top" />
+      {rows.length > 0 && (
+        <>
+          <div className="guests-toolbar">
+            <label className="guests-search" data-tour="search">
+              <Search size={18} aria-hidden="true" />
+              <input
+                type="text"
+                inputMode="search"
+                enterKeyHint="search"
+                aria-label="חיפוש משתתפת לפי שם או טלפון"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="חיפוש לפי שם או טלפון"
+              />
+              {search && (
                 <button
-                  className="button outline-button small-button"
-                  onClick={share}
+                  type="button"
+                  aria-label="ניקוי החיפוש"
+                  onClick={() => setSearch("")}
                 >
-                  <Share2 size={16} />
-                  שיתוף
+                  <X size={18} />
                 </button>
-                <Link
-                  className="icon-button"
-                  aria-label="צפייה בעמוד האירוע"
-                  href={`/events/${event.id}`}
-                  target="_blank"
-                >
-                  <ArrowUpLeft size={20} />
-                </Link>
-              </>
-            )}
-          </div>
-        </div>
-      </section>
-      {(() => {
-        const count = (k: string) => rows.filter((r) => r.status === k).length;
-        const approvedRows = rows.filter((r) => r.status === "approved");
-        const unpaid = approvedRows.filter((r) => !r.paid).length;
-        const inside = rows.filter((r) => r.checked_in_at).length;
-        const total = rows.length || 1;
-        const seg = (k: string) => `${(count(k) / total) * 100}%`;
-        const left =
-          event.capacity === null
-            ? null
-            : Math.max(0, event.capacity - event.approved);
-        const chips: [string, string, number][] = [
-          ["all", "הכול", rows.length],
-          ["pending", "ממתינות", count("pending")],
-          ["approved", "מאושרות", count("approved")],
-          ["waitlist", "בהמתנה", count("waitlist")],
-          ["unpaid", "לא שילמו", event.price > 0 ? unpaid : 0],
-          ["inside", "נכנסו", event.qr_enabled ? inside : 0],
-          ["cancelled", "בוטלו", count("cancelled")],
-        ];
-        return (
-          <>
-            <section className="roster-overview" aria-label="סיכום האירוע">
-              <div className="roster-numbers">
-                <div className="roster-big">
-                  <strong>{event.approved}</strong>
-                  <span>
-                    מאושרות
-                    {event.capacity !== null && ` מתוך ${event.capacity}`}
-                  </span>
-                </div>
-                <div className="roster-facts">
-                  {event.pending > 0 && (
-                    <button
-                      className="roster-fact is-hot"
-                      onClick={() => setFilter("pending")}
-                    >
-                      <b>{event.pending}</b> ממתינות לאישור
-                    </button>
-                  )}
-                  {left !== null && (
-                    <span
-                      className={`roster-fact ${left === 0 ? "is-full" : ""}`}
-                    >
-                      <b>{left}</b> {left === 0 ? "מלא" : "פנויים"}
-                    </span>
-                  )}
-                  {event.waitlist > 0 && (
-                    <span className="roster-fact">
-                      <b>{event.waitlist}</b> ברשימת המתנה
-                    </span>
-                  )}
-                  {event.qr_enabled && inside > 0 && (
-                    <button
-                      className="roster-fact is-inside"
-                      onClick={() => setFilter("inside")}
-                    >
-                      <DoorOpen size={14} />
-                      <b>{inside}</b> נכנסו
-                    </button>
-                  )}
-                  {event.price > 0 && approvedRows.length > 0 && (
-                    <button
-                      className={`roster-fact ${unpaid ? "is-unpaid" : "is-ok"}`}
-                      onClick={() => setFilter(unpaid ? "unpaid" : "approved")}
-                    >
-                      <b>{approvedRows.length - unpaid}</b> שילמו
-                      {unpaid > 0 && ` · ${unpaid} עוד לא`}
-                    </button>
-                  )}
-                </div>
-              </div>
-              {rows.length > 0 && (
-                <div
-                  className="status-bar"
-                  role="img"
-                  aria-label={`${count("approved")} מאושרות, ${count("pending")} ממתינות, ${count("waitlist")} ברשימת המתנה, ${count("cancelled")} בוטלו`}
-                >
-                  <i
-                    className="seg-approved"
-                    style={{ width: seg("approved") }}
-                  />
-                  <i
-                    className="seg-pending"
-                    style={{ width: seg("pending") }}
-                  />
-                  <i
-                    className="seg-waitlist"
-                    style={{ width: seg("waitlist") }}
-                  />
-                  <i
-                    className="seg-cancelled"
-                    style={{ width: seg("cancelled") }}
-                  />
-                </div>
               )}
-            </section>
-            <div className="attendees-heading">
-              <div>
-                <h2>המשתתפות</h2>
-              </div>
+            </label>
+            <div
+              className="guests-filters"
+              role="group"
+              aria-label="סינון משתתפות"
+              data-tour="filters"
+            >
+              {filters.map((key) => (
+                <button
+                  type="button"
+                  key={key}
+                  className={`chip chip-${key} ${filter === key ? "selected" : ""}`}
+                  aria-pressed={filter === key}
+                  onClick={(e) => {
+                    show(key);
+                    e.currentTarget.scrollIntoView({
+                      block: "nearest",
+                      inline: "center",
+                    });
+                  }}
+                >
+                  {filterLabels[key]} <b>{count(key)}</b>
+                </button>
+              ))}
+            </div>
+          </div>
+          {visible.length > 0 && (
+            <div className="guests-tools">
+              <span>
+                {visible.length === 1
+                  ? "אחת ברשימה"
+                  : `${visible.length} ברשימה`}
+              </span>
               <button
-                className="button gold-button"
-                onClick={() => open("new")}
+                type="button"
+                data-tour="copy-phones"
+                disabled={!reachable.length}
+                onClick={copyPhones}
               >
-                <Plus size={18} />
-                הוספת משתתפת
+                <ClipboardCopy size={16} />
+                העתקת טלפונים
+              </button>
+              <button type="button" data-tour="export" onClick={exportList}>
+                <Download size={16} />
+                ייצוא לאקסל
               </button>
             </div>
-            <div className="roster-toolbar">
-              <div
-                className="roster-chips"
-                role="group"
-                aria-label="סינון משתתפות"
-              >
-                {chips
-                  .filter(([k, , n]) => k === "all" || n > 0)
-                  .map(([k, label, n]) => (
-                    <button
-                      key={k}
-                      className={`chip chip-${k} ${filter === k ? "selected" : ""}`}
-                      aria-pressed={filter === k}
-                      onClick={() => setFilter(k)}
-                    >
-                      {label} <b>{n}</b>
-                    </button>
-                  ))}
-              </div>
-              <div className="roster-search">
-                <label className="search-field">
-                  <Search size={18} />
-                  <input
-                    aria-label="חיפוש משתתפת לפי שם או טלפון"
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    placeholder="חיפוש לפי שם או טלפון"
-                  />
-                </label>
-                {visible.length > 0 && (
-                  <div className="roster-bulk">
-                    {filter === "pending" && visible.length > 1 && (
-                      <button
-                        className="button outline-button small-button"
-                        disabled={busy}
-                        onClick={() => {
-                          if (
-                            !confirm(
-                              `לאשר את כל ${visible.length} הממתינות? אם המקומות ייגמרו באמצע, נעצור.`,
-                            )
-                          )
-                            return;
-                          action(async () => {
-                            for (const r of visible)
-                              await api(
-                                `${base}/registrations/${r.id}`,
-                                "PATCH",
-                                {
-                                  ...r,
-                                  status: "approved",
-                                },
-                              );
-                          }, `אושרו ${visible.length} משתתפות`);
-                        }}
-                      >
-                        <CheckCheck size={16} />
-                        אישור כל הממתינות
-                      </button>
-                    )}
-                    <button
-                      className="button outline-button small-button"
-                      disabled={busy}
-                      onClick={async () => {
-                        try {
-                          await navigator.clipboard.writeText(
-                            visible.map((r) => r.phone).join("\n"),
-                          );
-                          setError("");
-                          setNotice(
-                            `הועתקו ${visible.length} מספרי טלפון. אפשר להדביק בקבוצת וואטסאפ.`,
-                          );
-                        } catch {
-                          setError("לא הצלחנו להעתיק. נסי שוב.");
-                        }
-                      }}
-                    >
-                      <ClipboardCopy size={16} />
-                      העתקת טלפונים
-                    </button>
-                    <button
-                      className="button outline-button small-button"
-                      onClick={() => {
-                        const lines = [
-                          ["שם", "טלפון", "מוזמנות", "מצב", "שולם", "נרשמה"],
-                          ...visible.map((r) => [
-                            r.name,
-                            r.phone,
-                            r.guests,
-                            statusLabels[r.status],
-                            event.price > 0 ? (r.paid ? "כן" : "לא") : "",
-                            new Date(r.created_at).toLocaleString("he-IL", {
-                              timeZone: "Asia/Jerusalem",
-                            }),
-                          ]),
-                        ];
-                        const csv =
-                          "\ufeff" +
-                          lines
-                            .map((l) =>
-                              l
-                                .map(
-                                  (v) => `"${String(v).replace(/"/g, '""')}"`,
-                                )
-                                .join(","),
-                            )
-                            .join("\r\n");
-                        const a = document.createElement("a");
-                        a.href = URL.createObjectURL(
-                          new Blob([csv], { type: "text/csv;charset=utf-8" }),
-                        );
-                        a.download = `${event.title} - משתתפות.csv`;
-                        a.click();
-                        URL.revokeObjectURL(a.href);
-                      }}
-                    >
-                      <Download size={16} />
-                      אקסל
-                    </button>
-                  </div>
-                )}
-              </div>
-            </div>
-          </>
-        );
-      })()}
-      {error && (
-        <p className="error-message" role="alert">
-          {error}
-        </p>
+          )}
+        </>
       )}
-      {notice && (
-        <p className="success-message" role="status">
-          <Check size={17} />
-          {notice}
-        </p>
-      )}
-      <div className="attendee-list roster-list">
-        {visible.map((row) => (
-          <article
-            key={row.id}
-            className={`attendee-card attendee-row row-${row.status}`}
-          >
-            <span className="avatar">{row.name.trim()[0]}</span>
-            <div className="row-main">
-              <h3>{row.name}</h3>
-              <div className="row-meta">
-                <a href={`tel:${row.phone}`} dir="ltr">
-                  {row.phone}
-                </a>
-                <span className="row-when">
-                  נרשמה {dateLabel(row.created_at)}
-                </span>
-                <span className={`badge status-${row.status}`}>
-                  {statusLabels[row.status]}
-                </span>
-                {row.checked_in_at && (
-                  <span
-                    className="badge status-inside"
-                    title={`נכנסה ${dateLabel(row.checked_in_at)}`}
-                  >
-                    נכנסה {timeLabel(row.checked_in_at)}
-                  </span>
+      <div className="guest-list" data-tour="guest-list">
+        {groups.map((group) => {
+          const places = seats(group.rows);
+          return (
+            <section
+              key={group.key}
+              className={`guest-group group-${group.key}`}
+              aria-labelledby={`group-${group.key}`}
+            >
+              <div className="guest-group-heading">
+                <h3 id={`group-${group.key}`}>
+                  {groupTitles[group.key]} <span>{group.rows.length}</span>
+                </h3>
+                {places > group.rows.length && group.key !== "cancelled" && (
+                  <p>{places} מקומות</p>
                 )}
-                {row.guests > 1 && (
-                  <span
-                    className="guests-chip"
-                    title={`${row.guests} מוזמנות על השם הזה`}
-                  >
-                    ×{row.guests}
-                  </span>
-                )}
-                {event.price > 0 && row.status === "approved" && (
+                {group.key === "pending" && group.rows.length > 1 && (
                   <button
-                    className={`payment-toggle ${row.paid ? "is-paid" : ""}`}
+                    type="button"
                     disabled={busy}
-                    aria-label={`${row.name}: ${row.paid ? "שולם, לחצי לביטול הסימון" : "לא שולם, לחצי לסימון שולם"}`}
-                    onClick={() => update(row, { paid: !row.paid })}
+                    onClick={() => askApproveAll(group.rows)}
                   >
-                    {row.paid ? (
-                      <Check size={13} />
-                    ) : (
-                      <span className="payment-dot" />
-                    )}
-                    {row.paid ? "שולם" : "לא שולם"}
+                    <CheckCheck size={17} />
+                    אישור כולן
                   </button>
                 )}
               </div>
-            </div>
-            <div className="row-actions">
-              {row.status !== "approved" && row.status !== "cancelled" && (
-                <button
-                  className="row-action approve"
-                  disabled={busy}
-                  aria-label="אישור השתתפות"
-                  title="אישור השתתפות"
-                  onClick={() => update(row, { status: "approved" })}
-                >
-                  <Check size={19} />
-                </button>
-              )}
-              <a
-                className="row-action"
-                aria-label={`התקשרות ל${row.name}`}
-                title="התקשרות"
-                href={`tel:${row.phone}`}
-              >
-                <Phone size={18} />
-              </a>
-              {row.status !== "approved" && (
-                <a
-                  className="row-action whatsapp"
-                  aria-label={`וואטסאפ ל${row.name}`}
-                  title="וואטסאפ"
-                  href={`https://wa.me/972${row.phone.slice(1)}?text=${encodeURIComponent(`היי ${row.name}, כאן ״אישה לאישה מלכה״ לגבי ״${event.title}״. `)}`}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  <MessageCircle size={18} />
-                </a>
-              )}
-              {row.status === "approved" && (
-                <a
-                  className="row-action whatsapp"
-                  aria-label="שליחת אישור בוואטסאפ"
-                  title="שליחת אישור בוואטסאפ"
-                  href={whatsapp(
-                    row,
-                    `היי ${row.name}, ההשתתפות שלך ב״${event.title}״ אושרה! נפגשות ב-${dateLabel(event.starts_at)} בשעה ${timeLabel(event.starts_at)}, ${event.location}${event.address ? `, ${event.address}` : ""}. ${event.price > 0 ? `עלות ההשתתפות: ₪${event.price}. התשלום בתיאום איתי. ` : ""}כל הפרטים: ${origin}${appPath(`/events/${event.id}`)}${event.qr_enabled ? `\n🎟️ כרטיס הכניסה שלך עם קוד QR, להצגה בכניסה: ${ticketLink(row)}` : ""}\nמחכה לראותך, ״אישה לאישה מלכה״`,
-                  )}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  <MessageCircle size={19} />
-                </a>
-              )}
-              {event.qr_enabled && row.status === "approved" && (
-                <button
-                  className={`row-action qr ${row.checked_in_at ? "is-inside" : ""}`}
-                  aria-label={`כרטיס QR של ${row.name}`}
-                  title="כרטיס QR: שליחה, קישור וסימון כניסה"
-                  disabled={busy}
-                  onClick={() => {
-                    setError("");
-                    setTicketFor(row);
-                  }}
-                >
-                  <QrIcon size={18} />
-                </button>
-              )}
-              <button
-                className="row-action"
-                aria-label={`עריכת ${row.name}`}
-                title="עריכה, ביטול והסרה"
-                disabled={busy}
-                onClick={() => open(row)}
-              >
-                <MoreHorizontal size={19} />
-              </button>
-            </div>
-          </article>
-        ))}
+              <div className="guest-panel">
+                {group.rows.map((row) => (
+                  <GuestRow
+                    key={row.id}
+                    event={event}
+                    row={row}
+                    told={told.has(row.id)}
+                    busy={busyRows.includes(row.id)}
+                    approvalHref={approvalHref(row)}
+                    tour={(name) =>
+                      tourRows[name] === row.id ? name : undefined
+                    }
+                    onApprove={() => approve(row)}
+                    onTold={() => {
+                      told.add(row.id);
+                      // The floating offer to send it is answered.
+                      setToast(null);
+                    }}
+                    onPaid={() =>
+                      tapRow(
+                        row,
+                        { paid: !row.paid },
+                        {
+                          text: row.paid
+                            ? `סימון התשלום של ${row.name} בוטל`
+                            : `${row.name} שילמה`,
+                        },
+                      )
+                    }
+                    onTicket={() => openSheet({ kind: "ticket", row })}
+                    onMore={() => openSheet({ kind: "guest", row })}
+                  />
+                ))}
+              </div>
+            </section>
+          );
+        })}
         {!visible.length && (
-          <div className="admin-empty">
-            <Users size={30} />
-            <h3>
-              {rows.length ? "לא מצאנו אף אחת" : "המשתתפות הראשונות בדרך"}
-            </h3>
-            <p>
-              {rows.length
-                ? "נסי שם אחר, או שני את הסינון."
-                : "שתפי את קישור האירוע או הוסיפי משתתפת בעצמך."}
-            </p>
+          <div className="admin-empty guests-empty">
+            {!rows.length ? (
+              <>
+                <Users size={30} />
+                <h3>המשתתפות הראשונות בדרך</h3>
+                <p>
+                  {event.state === "published"
+                    ? "שלחי את ההזמנה, וההרשמות יופיעו כאן."
+                    : "אחרי הפרסום ההרשמות יופיעו כאן."}
+                </p>
+                {event.state === "published" && !past && (
+                  <button
+                    type="button"
+                    className="button outline-button"
+                    onClick={() => openSheet({ kind: "share" })}
+                  >
+                    <Share2 size={17} />
+                    לשלוח הזמנה
+                  </button>
+                )}
+              </>
+            ) : search.trim() ? (
+              <>
+                <Search size={28} />
+                <h3>לא מצאנו את ״{search.trim()}״</h3>
+                <p>
+                  {found.length
+                    ? "היא לא בסינון הזה, אבל היא ברשימה."
+                    : "אפשר לנסות חלק מהשם או את סוף מספר הטלפון."}
+                </p>
+                <button
+                  type="button"
+                  className="button outline-button"
+                  onClick={() =>
+                    found.length ? setFilter("all") : setSearch("")
+                  }
+                >
+                  {found.length ? "להציג אותה" : "ניקוי החיפוש"}
+                </button>
+              </>
+            ) : (
+              <>
+                <Check size={30} />
+                <h3>
+                  {filter === "pending"
+                    ? "אף אחת לא מחכה"
+                    : filter === "unpaid"
+                      ? "כולן שילמו"
+                      : "אין כאן אף אחת כרגע"}
+                </h3>
+                <button
+                  type="button"
+                  className="button outline-button"
+                  onClick={() => setFilter("all")}
+                >
+                  לכל הרשימה
+                </button>
+              </>
+            )}
           </div>
         )}
       </div>
-      <section className="event-tools">
-        <h3>עוד פעולות</h3>
-        <div>
-          <button
-            className="button outline-button small-button"
-            disabled={busy}
-            onClick={() =>
-              action(async () => {
-                const data = await api<{ id: string }>(
-                  "/api/admin/events",
-                  "POST",
-                  { ...event, title: `${event.title} — עותק`, state: "draft" },
-                );
-                router.push(`/admin/events/${data.id}/edit`);
-              }, "נוצר עותק כטיוטה")
-            }
-          >
-            <Copy size={16} />
-            שכפול אירוע
-          </button>
-          <button
-            className="button outline-button small-button"
-            disabled={busy}
-            onClick={() => {
-              const state =
-                event.state === "published" ? "closed" : "published";
-              if (
-                confirm(
-                  state === "closed"
-                    ? "לסגור את ההרשמה? עמוד האירוע יישאר זמין."
-                    : "לפרסם את האירוע ולפתוח הרשמה?",
-                )
-              )
-                action(
-                  () => api(base, "PATCH", { ...event, state }),
-                  "מצב האירוע עודכן",
-                );
-            }}
-          >
-            {event.state === "published" ? (
-              <LockKeyhole size={16} />
-            ) : (
-              <Unlock size={16} />
-            )}{" "}
-            {event.state === "published" ? "סגירת הרשמה" : "פרסום ופתיחת הרשמה"}
-          </button>
-          {event.state !== "archived" && (
-            <button
-              className="button outline-button small-button"
-              disabled={busy}
-              onClick={() => {
-                if (
-                  confirm(
-                    "להעביר את האירוע לארכיון? הוא יוסר מהאתר הציבורי, והמשתתפות יישמרו.",
-                  )
-                )
-                  action(
-                    () => api(base, "PATCH", { ...event, state: "archived" }),
-                    "האירוע הועבר לארכיון",
-                  );
-              }}
-            >
-              <Archive size={16} />
-              העברה לארכיון
-            </button>
-          )}
-        </div>
-      </section>
-      {ticketFor && (
-        <Modal
-          title={`הכרטיס של ${ticketFor.name}`}
-          onClose={() => {
-            if (!busy) setTicketFor(null);
-          }}
-        >
-          <div className="ticket-sheet">
-            <div className="ticket-sheet-qr">
-              <QrCode
-                value={`${origin}${appPath(`/checkin/${ticketFor.ticket_token}`)}`}
-                className="ticket-sheet-code"
-                label={`קוד QR לכניסה של ${ticketFor.name}`}
-              />
-              <span className="ticket-code" dir="ltr">
-                {ticketCode(ticketFor.ticket_token)}
-              </span>
-            </div>
-            <p className="field-hint">
-              {ticketFor.checked_in_at
-                ? `נכנסה ב-${timeLabel(ticketFor.checked_in_at)} · ${dateLabel(ticketFor.checked_in_at)}.`
-                : "עוד לא נכנסה. בכניסה סורקים את הקוד מהמסך שלה, או מסמנים כאן ידנית."}
-            </p>
-            <a
-              className="button whatsapp-button full-width"
-              href={whatsapp(ticketFor, ticketMessage(ticketFor))}
-              target="_blank"
-              rel="noreferrer"
-            >
-              <MessageCircle size={18} />
-              שליחת הכרטיס בוואטסאפ
-            </a>
-            <div className="ticket-sheet-row">
-              <button
-                type="button"
-                className="button outline-button"
-                onClick={async () => {
-                  try {
-                    await navigator.clipboard.writeText(ticketLink(ticketFor));
-                    setNotice("קישור הכרטיס הועתק.");
-                    setTicketFor(null);
-                  } catch {
-                    setError("לא הצלחנו להעתיק. נסי שוב.");
-                  }
-                }}
-              >
-                <Link2 size={16} /> העתקת הקישור
-              </button>
-              <a
-                className="button outline-button"
-                href={ticketPath(ticketFor.ticket_token)}
-                target="_blank"
-                rel="noreferrer"
-              >
-                <ExternalLink size={16} /> פתיחת הכרטיס
-              </a>
-            </div>
-            {error && (
-              <p className="error-message" role="alert">
-                {error}
-              </p>
-            )}
-            <button
-              type="button"
-              className={`button outline-button full-width ${ticketFor.checked_in_at ? "" : "checkin-manual"}`}
-              disabled={busy}
-              onClick={async () => {
-                const checked = !ticketFor.checked_in_at;
-                const success = await action(
-                  () =>
-                    api("/api/admin/checkin", "POST", {
-                      token: ticketFor.ticket_token,
-                      checked_in: checked,
-                    }),
-                  checked
-                    ? `${ticketFor.name} סומנה כנכנסה`
-                    : "סימון הכניסה בוטל",
-                );
-                if (success) setTicketFor(null);
-              }}
-            >
-              <DoorOpen size={16} />
-              {ticketFor.checked_in_at
-                ? "ביטול סימון הכניסה"
-                : "סימון כניסה ידני"}
-            </button>
-          </div>
-        </Modal>
+      <EventTools
+        event={event}
+        busy={busy}
+        onDuplicate={duplicate}
+        onClose={askClose}
+        onOpen={askReopen}
+        onArchive={askArchive}
+      />
+      {sheet?.kind === "share" && (
+        <ShareSheet
+          event={event}
+          origin={origin}
+          live={sheet.live}
+          onClose={() => setSheet(null)}
+        />
       )}
-      {quick && (
+      {sheet?.kind === "ticket" && (
+        <TicketSheet
+          event={event}
+          row={sheet.row}
+          origin={origin}
+          busy={busy}
+          error={error}
+          onCheckIn={(inside) =>
+            run(
+              () =>
+                api("/api/admin/checkin", "POST", {
+                  token: sheet.row.ticket_token,
+                  checked_in: inside,
+                }),
+              {
+                text: inside
+                  ? `${sheet.row.name} נכנסה`
+                  : `סימון הכניסה של ${sheet.row.name} בוטל`,
+              },
+            )
+          }
+          onClose={() => setSheet(null)}
+        />
+      )}
+      {sheet?.kind === "quick" && (
         <QuickEdit
           event={event}
-          focus={quick}
-          onClose={() => setQuick(null)}
+          focus={sheet.focus}
+          onClose={() => setSheet(null)}
           onSaved={async () => {
-            setQuick(null);
+            setSheet(null);
             await refresh();
-            setNotice("הפרטים עודכנו");
+            setToast({ text: "השינויים נשמרו" });
           }}
         />
       )}
-      {editing && (
-        <Modal
-          title={editing === "new" ? "הוספת משתתפת" : "עריכת משתתפת"}
-          onClose={() => {
-            if (!busy) setEditing(null);
-          }}
-        >
-          <form
-            onSubmit={async (e) => {
-              e.preventDefault();
-              const data = new FormData(e.currentTarget);
-              const payload = {
-                name: data.get("name"),
-                phone: data.get("phone"),
-                guests,
-                ...(editing !== "new"
-                  ? { status: data.get("status"), paid: editing.paid }
-                  : {}),
-              };
-              const success = await action(
-                () =>
-                  api(
-                    `${base}/registrations${editing === "new" ? "" : `/${editing.id}`}`,
-                    editing === "new" ? "POST" : "PATCH",
-                    payload,
-                  ),
-                editing === "new"
-                  ? "המשתתפת נוספה וממתינה לאישור"
-                  : "פרטי המשתתפת נשמרו",
-              );
-              if (success) setEditing(null);
-            }}
-          >
-            <label>
-              שם מלא
-              <input
-                name="name"
-                required
-                minLength={2}
-                maxLength={100}
-                autoComplete="name"
-                defaultValue={editing === "new" ? "" : editing.name}
-              />
-            </label>
-            <label>
-              מספר טלפון
-              <input
-                type="tel"
-                name="phone"
-                dir="ltr"
-                required
-                maxLength={20}
-                defaultValue={editing === "new" ? "" : editing.phone}
-              />
-            </label>
-            <GuestStepper
-              value={guests}
-              onChange={setGuests}
-              max={10}
-              label="כמה מוזמנות על השם הזה?"
-              hint={guests === 1 ? "היא לבד" : `היא ועוד ${guests - 1}`}
-            />
-            {editing !== "new" && (
-              <label>
-                מצב ההרשמה
-                <select name="status" defaultValue={editing.status}>
-                  {Object.entries(statusLabels).map(([k, v]) => (
-                    <option value={k} key={k}>
-                      {v}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            )}
-            {editing === "new" && (
-              <p className="field-hint">
-                היא תיכנס כממתינה לאישור, או לרשימת המתנה אם הערב מלא. את מאשרת
-                אחר כך.
-              </p>
-            )}
-            {error && (
-              <p className="error-message" role="alert">
-                {error}
-              </p>
-            )}
-            <button className="button gold-button full-width" disabled={busy}>
-              {busy ? "שומרת…" : "שמירת פרטים"}
-              <Check size={17} />
-            </button>
-            {editing !== "new" && editing.status !== "cancelled" && (
-              <button
-                className="button outline-button full-width cancel-button"
-                disabled={busy}
-                type="button"
-                onClick={async () => {
-                  if (
-                    confirm(
-                      `לבטל את ההרשמה של ${editing.name}? המקום שלה יתפנה.`,
-                    )
-                  ) {
-                    const success = await action(
-                      () =>
-                        api(`${base}/registrations/${editing.id}`, "PATCH", {
-                          ...editing,
-                          status: "cancelled",
-                        }),
-                      "ההרשמה בוטלה",
-                    );
-                    if (success) setEditing(null);
-                  }
-                }}
-              >
-                ביטול ההרשמה
-              </button>
-            )}
-            {editing !== "new" && (
-              <button
-                className="delete-button"
-                disabled={busy}
-                type="button"
-                onClick={async () => {
-                  if (
-                    confirm(
-                      `להסיר לצמיתות את ${editing.name}? הפעולה תמחק גם את סימון התשלום.`,
-                    )
-                  ) {
-                    const success = await action(
-                      () =>
-                        api(`${base}/registrations/${editing.id}`, "DELETE"),
-                      "המשתתפת הוסרה",
-                    );
-                    if (success) setEditing(null);
-                  }
-                }}
-              >
-                <Trash2 size={16} />
-                הסרת המשתתפת לצמיתות
-              </button>
-            )}
-          </form>
-        </Modal>
+      {sheet?.kind === "guest" && (
+        <GuestSheet
+          event={event}
+          row={sheet.row}
+          busy={busy && !ask}
+          error={ask ? "" : error}
+          onSave={(form) => saveGuest(sheet.row, form)}
+          onCancelGuest={askCancelGuest}
+          onRemove={askRemove}
+          onClose={() => setSheet(null)}
+        />
       )}
+      {ask && (
+        <ConfirmDialog
+          question={ask}
+          busy={busy}
+          progress={progress}
+          error={error}
+          onConfirm={ask.run}
+          onClose={() => {
+            setAsk(null);
+            setError("");
+          }}
+        />
+      )}
+      <Toast toast={toast} onClose={() => setToast(null)} />
     </main>
   );
 }

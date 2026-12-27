@@ -1,0 +1,357 @@
+/* The owner's guide (/admin/guide) and the on-screen tour. Loaded after
+   admin-theme.css; every rule is scoped to .admin-app. */
+.admin-app .guide-main {
+  max-width: 1150px;
+}
+.admin-app .guide-head h1 {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 46px;
+  line-height: 1.1;
+  margin: 0 0 8px;
+}
+.admin-app .guide-head p {
+  margin: 0;
+  max-width: 56ch;
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--ink-soft);
+}
+.admin-app .guide-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 380px) minmax(0, 1fr);
+  gap: 48px;
+  align-items: start;
+  margin-top: 32px;
+}
+.admin-app .guide-film {
+  position: sticky;
+  top: 96px;
+}
+.admin-app .guide-frame {
+  position: relative;
+  aspect-ratio: 9 / 16;
+  max-height: calc(100svh - 128px);
+  margin-inline: auto;
+  border-radius: 28px;
+  overflow: hidden;
+  background: #1a1120;
+  box-shadow:
+    0 0 0 1px #23161f1a,
+    0 40px 80px -36px #23161f8c;
+}
+.admin-app .guide-frame video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.admin-app .guide-play {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  border: 0;
+  background: #1a112033;
+  color: #fff;
+  font: inherit;
+  font-size: 18px;
+  font-weight: 700;
+  text-shadow: 0 2px 12px #000000b3;
+  cursor: pointer;
+}
+.admin-app .guide-play span {
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  background: var(--rose);
+  box-shadow: 0 18px 44px -10px #000000b3;
+  transition: transform 0.35s var(--ease-out);
+}
+.admin-app .guide-play svg {
+  transform: translateX(2px);
+}
+@media (hover: hover) and (pointer: fine) {
+  .admin-app .guide-play:hover span {
+    transform: scale(1.06);
+  }
+}
+.admin-app .guide-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+}
+.admin-app .guide-list > li {
+  position: relative;
+  border-bottom: 1px solid var(--line);
+}
+.admin-app .guide-list > li::before {
+  content: "";
+  position: absolute;
+  inset-block: 12px;
+  inset-inline-start: -16px;
+  width: 3px;
+  border-radius: 3px;
+  background: var(--rose);
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.admin-app .guide-list > li.is-now::before {
+  opacity: 1;
+}
+.admin-app .guide-list h2 {
+  margin: 0;
+  font-size: inherit;
+}
+.admin-app .guide-list h2 button {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  width: 100%;
+  min-height: 68px;
+  padding: 10px 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  text-align: start;
+  cursor: pointer;
+}
+.admin-app .guide-n {
+  width: 32px;
+  font-family: var(--display);
+  font-size: 30px;
+  font-weight: 400;
+  line-height: 1;
+  text-align: center;
+  color: var(--champagne);
+}
+.admin-app .guide-title {
+  flex: 1;
+  font-family: var(--display);
+  font-size: 23px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.admin-app .guide-list h2 svg {
+  color: var(--ink-mute);
+  transition: transform 0.3s var(--ease-out);
+}
+.admin-app .guide-list .is-open h2 svg {
+  transform: rotate(180deg);
+}
+.admin-app .guide-list h2 button:hover .guide-title {
+  color: var(--rose-ink);
+}
+.admin-app .guide-body {
+  padding: 0 50px 24px 0;
+  animation: k-rise 0.35s var(--ease-out) both;
+}
+.admin-app .guide-body[hidden] {
+  display: none;
+}
+.admin-app .guide-body ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+.admin-app .guide-body li {
+  position: relative;
+  padding-inline-start: 18px;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+.admin-app .guide-body li::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 2px;
+  top: 0.68em;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--gold-2);
+}
+.admin-app .guide-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+.admin-app .guide-time {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-mute);
+}
+.admin-app .guide-help {
+  margin: 40px 0 0;
+  font-size: 15px;
+  color: var(--ink-soft);
+}
+.admin-app .guide-help a {
+  display: inline-block;
+  min-height: 44px;
+  line-height: 44px;
+  font-weight: 700;
+  color: var(--rose-ink);
+}
+@media (max-width: 860px) {
+  .admin-app .guide-head h1 {
+    font-size: 36px;
+  }
+  .admin-app .guide-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    margin-top: 20px;
+  }
+  .admin-app .guide-film {
+    position: static;
+  }
+  .admin-app .guide-frame {
+    height: min(68svh, 620px);
+    max-width: 100%;
+    border-radius: 24px;
+  }
+  .admin-app .guide-list > li::before {
+    inset-inline-start: -12px;
+  }
+  .admin-app .guide-body {
+    padding-inline-start: 0;
+  }
+  .admin-app .guide-actions .button {
+    flex: 1 1 auto;
+    min-height: 48px;
+  }
+}
+
+/* ---------- Tour ---------- */
+.admin-app .tour {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  pointer-events: none;
+}
+.admin-app .tour-light {
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0;
+  box-shadow:
+    0 0 0 3px var(--rose),
+    0 0 0 9px #c6405f40,
+    0 0 0 200vmax #1a11208c;
+  transition: opacity 0.25s;
+}
+.admin-app .tour-light::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: inherit;
+  border: 3px solid var(--rose);
+  animation: tour-pulse 1.8s ease-out infinite;
+}
+@keyframes tour-pulse {
+  from {
+    opacity: 0.8;
+    transform: scale(1);
+  }
+  70%,
+  to {
+    opacity: 0;
+    transform: scale(1.06);
+  }
+}
+.admin-app .tour-card {
+  position: absolute;
+  inset-inline: 0;
+  bottom: max(20px, env(safe-area-inset-bottom));
+  width: min(420px, calc(100% - 32px));
+  margin-inline: auto;
+  padding: 22px 24px 20px;
+  border-radius: 24px;
+  background: #fff;
+  color: var(--text);
+  box-shadow: 0 30px 80px -16px #1a1120b3;
+  pointer-events: auto;
+  animation: k-rise 0.4s var(--ease-out) both;
+}
+.admin-app .tour-card:focus {
+  outline: none;
+}
+.admin-app .tour-card.is-top {
+  bottom: auto;
+  top: max(20px, env(safe-area-inset-top));
+}
+.admin-app .tour-close {
+  position: absolute;
+  top: 10px;
+  inset-inline-end: 10px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+.admin-app .tour-close:hover {
+  background: #23161f0d;
+}
+.admin-app .tour-count {
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--rose-ink);
+}
+.admin-app .tour-card h2 {
+  margin: 0 0 6px;
+  padding-inline-end: 36px;
+  font-family: var(--display);
+  font-size: 25px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.admin-app .tour-card div > p,
+.admin-app .tour-card > h2 + p {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+.admin-app .tour-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 18px;
+}
+.admin-app .tour-actions .button {
+  min-height: 48px;
+  padding-inline: 22px;
+}
+.admin-app .tour-actions .gold-button {
+  margin-inline-start: auto;
+}
+.admin-app .tour-wait {
+  margin-inline-start: auto;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink-mute);
+}
+@media (prefers-reduced-motion: reduce) {
+  .admin-app .tour *,
+  .admin-app .tour *::after,
+  .admin-app .guide-body {
+    animation: none !important;
+    transition: none !important;
+  }
+}

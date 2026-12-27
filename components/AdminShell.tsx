@@ -4,23 +4,32 @@ import { appPath } from "@/lib/paths";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Brand } from "./Brand";
-import { ArrowUpLeft, LayoutDashboard, LogOut } from "lucide-react";
+import { ArrowUpLeft, CalendarDays, CircleHelp, LogOut } from "lucide-react";
 export function AdminShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const login = pathname === "/admin/login";
-  const dashboard = pathname === "/admin";
+  const guide = pathname.startsWith("/admin/guide");
   return (
-    <div className="admin-app">
-      <header className={`admin-header ${dashboard ? "dashboard-header" : ""}`}>
+    <div className={`admin-app ${login ? "is-login" : ""}`}>
+      <header className="admin-header">
         <Brand small />
-        {!login && !dashboard && (
+        {!login && (
           <nav className="admin-nav" aria-label="ניווט ניהול">
             <Link
-              className={pathname === "/admin" ? "active" : ""}
+              className={guide ? "" : "active"}
+              aria-current={pathname === "/admin" ? "page" : undefined}
               href="/admin"
             >
-              <LayoutDashboard size={17} /> האירועים שלי
+              <CalendarDays size={18} /> האירועים שלי
+            </Link>
+            <Link
+              className={guide ? "active" : ""}
+              aria-current={guide ? "page" : undefined}
+              href="/admin/guide"
+              data-tour="help"
+            >
+              <CircleHelp size={18} /> מדריך
             </Link>
           </nav>
         )}
@@ -29,9 +38,11 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             לאתר <ArrowUpLeft size={16} />
           </Link>
           {!login && (
+            /* data-leaves: the editor asks about unsaved changes first. */
             <button
-              className="icon-button"
+              className="icon-button header-logout"
               aria-label="יציאה מהחשבון"
+              data-leaves
               onClick={async () => {
                 await fetch(appPath("/api/auth/logout"), { method: "POST" });
                 router.push("/admin/login");
@@ -39,6 +50,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               }}
             >
               <LogOut size={18} />
+              <span aria-hidden="true">יציאה</span>
             </button>
           )}
         </div>

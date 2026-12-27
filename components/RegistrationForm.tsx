@@ -2,7 +2,10 @@
 import { appPath } from "@/lib/paths";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import {
+  ArrowDown,
+  ArrowRight,
   ArrowUpLeft,
   CalendarPlus,
   Heart,
@@ -21,6 +24,17 @@ function calendarStamp(iso: string, plusHours = 0) {
     .replace(/[-:]/g, "")
     .replace(/\.\d{3}Z$/, "Z");
 }
+/* Friendly answers before anything is sent. The server checks again (lib/events.ts). */
+type Field = "name" | "phone";
+function problems(name: string, phone: string) {
+  const found: Partial<Record<Field, string>> = {};
+  if (name.trim().length < 2) found.name = "כתבי את השם המלא שלך.";
+  const digits = phone.replace(/[\s().-]/g, "").replace(/^(?:\+972|972)/, "0");
+  if (!digits) found.phone = "כתבי מספר טלפון, כדי שנוכל לחזור אלייך.";
+  else if (!/^0(?:5\d{8}|[23489]\d{7})$/.test(digits))
+    found.phone = "המספר לא נראה מלא. למשל 050-000-0000.";
+  return found;
+}
 export function RegistrationForm({
   event,
   open,
@@ -32,31 +46,47 @@ export function RegistrationForm({
 }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [invalid, setInvalid] = useState<Partial<Record<Field, string>>>({});
   const [success, setSuccess] = useState("");
   const [ready, setReady] = useState(false);
   const [guests, setGuests] = useState(1);
   useEffect(() => setReady(true), []);
-  const [formOnScreen, setFormOnScreen] = useState(false);
+  const [barAside, setBarAside] = useState(false);
   const [apple, setApple] = useState(false);
   useEffect(() => {
     setApple(/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent));
   }, []);
   const box = useRef<HTMLDivElement>(null);
+  /* The floating bar steps aside for the form itself and for the footer. */
   useEffect(() => {
     const el = box.current;
     if (!el || !("IntersectionObserver" in window)) return;
+    const seen = new Map<Element, boolean>();
     const io = new IntersectionObserver(
-      ([entry]) => setFormOnScreen(entry.isIntersecting),
+      (entries) => {
+        for (const entry of entries)
+          seen.set(entry.target, entry.isIntersecting);
+        setBarAside([...seen.values()].some(Boolean));
+      },
       { threshold: 0.2 },
     );
     io.observe(el);
+    const footer = document.querySelector(".k-footer");
+    if (footer) io.observe(footer);
     return () => io.disconnect();
   }, [open]);
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    setBusy(true);
-    setError("");
     const form = new FormData(e.currentTarget);
+    const found = problems(String(form.get("name")), String(form.get("phone")));
+    setInvalid(found);
+    setError("");
+    const first = found.name ? "name" : found.phone ? "phone" : null;
+    if (first) {
+      e.currentTarget.querySelector<HTMLInputElement>(`#reg-${first}`)?.focus();
+      return;
+    }
+    setBusy(true);
     try {
       const r = await fetch(appPath(`/api/events/${event.id}/register`), {
         method: "POST",
@@ -78,7 +108,8 @@ export function RegistrationForm({
       });
     } catch (e) {
       setError(
-        e instanceof Error
+        // The browser's own network error is a TypeError in English.
+        e instanceof Error && !(e instanceof TypeError)
           ? e.message
           : "לא הצלחנו לשלוח. בדקי את החיבור ונסי שוב.",
       );
@@ -91,7 +122,10 @@ export function RegistrationForm({
       <div className="registration-closed">
         <Heart size={24} />
         <h3>ההרשמה לערב הזה נסגרה.</h3>
-        <p>הערב הבא כבר מחכה לנו למטה.</p>
+        <p>אולי ניפגש בערב אחר.</p>
+        <Link className="k-btn k-btn-paper" href="/#events">
+          לשאר הערבים <ArrowUpLeft size={18} />
+        </Link>
       </div>
     );
   const when = `${dateLabel(event.starts_at, { weekday: "long" })} · ${timeLabel(event.starts_at)}`;
@@ -109,6 +143,25 @@ export function RegistrationForm({
       `היי! נרשמתי ל״${event.title}״ ב-${when}. בואי איתי? ${link}`,
     )}`;
   }
+  /* A mistake is pointed out on leaving the field and forgiven on typing. */
+  const field = (key: Field) => ({
+    id: `reg-${key}`,
+    name: key,
+    "aria-invalid": invalid[key] ? true : undefined,
+    "aria-describedby": invalid[key] ? `reg-${key}-error` : undefined,
+    onChange: () =>
+      invalid[key] && setInvalid({ ...invalid, [key]: undefined }),
+    onBlur: (e: React.FocusEvent<HTMLInputElement>) => {
+      const { value } = e.target;
+      if (value.trim())
+        setInvalid({
+          ...invalid,
+          [key]: (key === "name" ? problems(value, "") : problems("", value))[
+            key
+          ],
+        });
+    },
+  });
   const cta = full
     ? "שמרי לי מקום בהמתנה"
     : guests > 1
@@ -154,7 +207,7 @@ export function RegistrationForm({
             </div>
           </div>
         ) : (
-          <form method="post" onSubmit={submit}>
+          <form method="post" onSubmit={submit} noValidate>
             <div className="k-reg-head">
               <h3>{full ? "רשימת ההמתנה" : "שומרות לך מקום."}</h3>
               <p>
@@ -172,18 +225,22 @@ export function RegistrationForm({
             <label>
               השם המלא שלך
               <input
-                name="name"
+                {...field("name")}
                 autoComplete="name"
                 placeholder="איך קוראים לך?"
-                minLength={2}
                 maxLength={100}
                 required
               />
             </label>
+            {invalid.name && (
+              <p className="field-error" id="reg-name-error">
+                {invalid.name}
+              </p>
+            )}
             <label>
               מספר הטלפון
               <input
-                name="phone"
+                {...field("phone")}
                 type="tel"
                 dir="ltr"
                 autoComplete="tel"
@@ -192,6 +249,11 @@ export function RegistrationForm({
                 required
               />
             </label>
+            {invalid.phone && (
+              <p className="field-error" id="reg-phone-error">
+                {invalid.phone}
+              </p>
+            )}
             <GuestStepper
               value={guests}
               onChange={setGuests}
@@ -214,18 +276,19 @@ export function RegistrationForm({
               )}
             </button>
             <p className="k-reg-note">
-              <Lock size={13} /> הפרטים נשארים אצל המנהלת בלבד.
+              <Lock size={14} /> הפרטים נשארים אצל המנהלת בלבד.
             </p>
           </form>
         )}
       </div>
       {!success && (
-        <div
-          className={`mobile-register-bar ${formOnScreen ? "is-hidden" : ""}`}
-        >
-          <a className="k-btn k-btn-rose" href="#registration">
+        <div className={`mobile-register-bar ${barAside ? "is-hidden" : ""}`}>
+          <Link href="/#events" className="k-bar-back" aria-label="כל הערבים">
+            <ArrowRight size={22} />
+          </Link>
+          <a className="k-btn k-btn-rose k-btn-down" href="#registration">
             {full ? "לרשימת ההמתנה" : "אני באה"}
-            <ArrowUpLeft size={19} />
+            <ArrowDown size={20} />
           </a>
         </div>
       )}

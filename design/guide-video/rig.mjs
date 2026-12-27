@@ -1,0 +1,21 @@
+// A phone that believes it is on the real site while every request goes to the local copy. Nothing else is allowed out.
+import fs from "node:fs"; import path from "node:path"; import { pathToFileURL } from "node:url"; import { chromium, Director, VW, VH } from "./director.mjs";
+export const SITE = "https://lawebs.co.il/Koralevents", LOCAL = "http://127.0.0.1:3300", DAY = 86400000;
+const PW = fs.readFileSync("pw.txt", "utf8").trim(); export const password = PW;
+export const post = async (p, method, data, cookie) => { const r = await fetch(LOCAL + "/Koralevents" + p, { method, headers: { Origin: "https://lawebs.co.il", "Content-Type": "application/json", ...(cookie ? { Cookie: cookie } : {}) }, body: data ? JSON.stringify(data) : undefined }); if (!r.ok) throw Error(`${method} ${p} ${r.status} ${await r.text()}`); return { json: await r.json(), cookie: r.headers.getSetCookie?.()[0]?.split(";")[0] }; };
+export async function rig() {
+  const b = await chromium.launch({ executablePath: "C:/Program Files/Google/Chrome/Application/chrome.exe", args: ["--lang=he-IL", "--allow-file-access-from-files"] });
+  let cookie = fs.existsSync("cookie.txt") ? fs.readFileSync("cookie.txt", "utf8") : ""; if (!cookie || !(await fetch(LOCAL + "/Koralevents/api/admin/events", { headers: { Cookie: cookie } })).ok) { cookie = (await post("/api/auth/login", "POST", { password: PW })).cookie; fs.writeFileSync("cookie.txt", cookie); }
+  const phone = async (admin) => { const c = await b.newContext({ viewport: { width: VW, height: VH }, deviceScaleFactor: 2.6, isMobile: true, hasTouch: true, locale: "he-IL", timezoneId: "Asia/Jerusalem" });
+    await c.route("**/*", async (r) => { const u = r.request().url(); if (u.startsWith("file:") || u.startsWith("data:") || u.startsWith("blob:")) return r.continue(); if (!u.startsWith("https://lawebs.co.il/Koralevents")) return r.abort(); if (u.endsWith("/api/admin/upload")) { const f = new FormData(); f.set("file", new Blob([fs.readFileSync("mock/g/hero-challah-portrait.webp")], { type: "image/webp" }), "photo.webp"); const x = await fetch(LOCAL + "/Koralevents/api/admin/upload", { method: "POST", headers: { Origin: "https://lawebs.co.il", Cookie: cookie }, body: f }); return r.fulfill({ status: x.status, contentType: "application/json", body: await x.text() }); } try { const res = await r.fetch({ url: u.replace("https://lawebs.co.il", LOCAL), maxRedirects: 0 }); await r.fulfill({ response: res }); } catch (e) { await r.abort().catch(() => {}); } });
+    if (admin) await c.addCookies([{ name: "koral_session", value: cookie.split("=")[1], domain: "lawebs.co.il", path: "/", secure: true, httpOnly: true, sameSite: "Lax" }]);
+    const p = await c.newPage(); p.setDefaultTimeout(6000); p.on("pageerror", (e) => console.log("PAGEERR", e.message.slice(0, 160))); await p.addInitScript(() => { addEventListener("DOMContentLoaded", () => { const s = document.createElement("style"); s.textContent = "::-webkit-scrollbar{display:none}html{scroll-behavior:auto!important}"; document.head.append(s); }); try { Object.defineProperty(navigator, "clipboard", { value: { writeText: async () => {} } }); } catch {} }); return p; };
+  const mock = async (f) => { const c = await b.newContext({ viewport: { width: VW, height: VH }, deviceScaleFactor: 2.6 }); const p = await c.newPage(); await p.goto(pathToFileURL(path.resolve("mock/" + f)).href); await p.waitForTimeout(300); return p; };
+  return { b, cookie, phone, mock, api: (p, m, d) => post(p, m, d, cookie).then((r) => r.json) };
+}
+// WhatsApp opens with the message that the button really carries, then it is sent.
+export async function whatsapp(d, R, link, name, tapAt, sendAt) {
+  const href = await link.getAttribute("href"); const text = new URL(href).searchParams.get("text"); await d.tap(link, tapAt, { noclick: true }); const app = d.p; const w = await R.mock("wa.html"); await w.evaluate(([n, t]) => setup(n, t), [name, text]); d.p = w; await d.snap(tapAt + 0.15, { fade: 0.25 });
+  if (sendAt) { await d.tap(w.locator(".send"), sendAt, { noclick: true }); await w.evaluate(() => send()); await d.snap(sendAt + 0.08, { fade: 0.18 }); } d.p = app; return w;
+}
+export { Director, DAY as day };

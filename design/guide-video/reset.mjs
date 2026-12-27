@@ -1,0 +1,3 @@
+import { rig, day } from "./rig.mjs"; const R = await rig(); const keep = ["לילה בכותל, יחד", "שיעור עם הרבנית", "ערב העצמה נשית"];
+for (const e of await R.api("/api/admin/events", "GET")) { if (!keep.includes(e.title)) { if (e.state !== "archived") await R.api(`/api/admin/events/${e.id}`, "PATCH", { ...e, state: "archived" }); continue; } const rs = await R.api(`/api/admin/events/${e.id}/registrations`, "GET"); for (const r of rs) { if (r.name === "מרים אלון") await R.api(`/api/admin/events/${e.id}/registrations/${r.id}`, "DELETE"); } console.log(e.title, e.starts_at, e.approved, e.pending); }
+await R.b.close();

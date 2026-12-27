@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import { ArrowDown, ArrowUpLeft, Sparkles } from "lucide-react";
+import { ArrowDown, ArrowUpLeft } from "lucide-react";
 import Link from "next/link";
 import { getEvents } from "@/lib/events";
-import { dateLabel, timeLabel } from "@/lib/types";
+import { appPath } from "@/lib/paths";
+import { timeLabel, weekdayLabel } from "@/lib/types";
 import { SITE_NAME, jsonLd, siteUrl } from "@/lib/site";
 import {
   Header,
@@ -10,7 +11,9 @@ import {
   EventCard,
   DateLeaf,
   countdownLabel,
+  daysUntil,
 } from "@/components/Public";
+import { Evenings } from "@/components/Evenings";
 import { Spark } from "@/components/Brand";
 import { HeroSlides } from "@/components/HeroSlides";
 import { ScrollReveal } from "@/components/ScrollReveal";
@@ -65,8 +68,17 @@ const steps = [
   },
 ];
 
-export default async function Home() {
-  const events = await getEvents();
+export default async function Home({
+  searchParams,
+}: {
+  searchParams: Promise<{ show?: string }>;
+}) {
+  let events = await getEvents();
+  // Local design check: /?show=0 is the page with no evenings, /?show=2 with two.
+  if (process.env.NODE_ENV !== "production") {
+    const { show } = await searchParams;
+    if (show) events = events.slice(0, Number(show));
+  }
   const [featured, ...rest] = events;
   const openCount = events.filter((e) => e.state === "published").length;
   const structured = {
@@ -96,7 +108,7 @@ export default async function Home() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLd(structured) }}
       />
-      <Header />
+      <Header empty={!featured} />
       <main id="main">
         <section className="k-hero">
           <HeroSlides />
@@ -105,7 +117,7 @@ export default async function Home() {
           <div className="k-wrap k-hero-body">
             <div className="k-hero-copy">
               <p className="k-kicker">
-                <i aria-hidden="true" /> ערבי נשים · ללא מטרות רווח
+                <Spark /> לנשים בלבד · ללא מטרות רווח
               </p>
               <h1 className="k-hero-title">
                 <span className="hero-line k-hero-intro">
@@ -125,38 +137,48 @@ export default async function Home() {
               </span>
               <p className="k-hero-sub">ערבי נשים לזיכוי הרבות.</p>
               <div className="k-hero-actions">
-                <a href="#events" className="k-btn k-btn-rose k-btn-down">
-                  הערב הבא שלנו <ArrowDown size={20} />
-                </a>
+                {featured ? (
+                  <a href="#events" className="k-btn k-btn-rose k-btn-down">
+                    הערב הבא שלנו <ArrowDown size={20} />
+                  </a>
+                ) : (
+                  <a href="#evenings" className="k-btn k-btn-rose k-btn-down">
+                    הערבים שלנו <ArrowDown size={20} />
+                  </a>
+                )}
                 <a href="#about" className="k-btn k-btn-ghost">
                   מי אנחנו
                 </a>
               </div>
             </div>
-            {featured && (
+            {featured ? (
               <Link className="k-ticket" href={`/events/${featured.id}`}>
-                <DateLeaf value={featured.starts_at} className="on-night" />
+                <DateLeaf value={featured.starts_at} />
                 <span className="k-ticket-body">
                   <span className="k-ticket-label">
-                    הערב הבא · {countdownLabel(featured.starts_at)}
+                    {daysUntil(featured.starts_at) === 0
+                      ? "זה קורה הערב"
+                      : `הערב הבא · ${countdownLabel(featured.starts_at)}`}
                   </span>
                   <span className="k-ticket-title">{featured.title}</span>
                   <span className="k-ticket-meta">
-                    {dateLabel(featured.starts_at, { weekday: "long" })} ·{" "}
-                    {timeLabel(featured.starts_at)} · {featured.location}
+                    <span>
+                      {weekdayLabel(featured.starts_at)} ·{" "}
+                      {timeLabel(featured.starts_at)}
+                    </span>
+                    <i> · </i>
+                    <span>{featured.location}</span>
                   </span>
                 </span>
                 <span className="k-ticket-arrow" aria-hidden="true">
                   <ArrowUpLeft size={20} />
                 </span>
               </Link>
+            ) : (
+              <span className="k-hero-latin" aria-hidden="true">
+                women only · from the heart
+              </span>
             )}
-          </div>
-          <div className="k-hero-foot" aria-hidden="true">
-            <span className="k-scroll-cue">
-              <i /> גללי למטה
-            </span>
-            <span className="latin">women only · from the heart</span>
           </div>
         </section>
 
@@ -207,14 +229,43 @@ export default async function Home() {
                 )}
               </>
             ) : (
-              <div className="k-empty" data-reveal>
-                <Sparkles size={40} />
-                <h3>הערב הבא כבר בדרך.</h3>
-                <p>ברגע שייקבע תאריך, הוא יופיע כאן ראשון.</p>
+              <div className="k-card-featured k-empty" data-reveal>
+                <div className="k-card-media">
+                  <picture>
+                    <source
+                      media="(min-width: 1000px)"
+                      srcSet={appPath("/brand/evenings/together-wide.webp")}
+                      width={900}
+                      height={600}
+                    />
+                    <img
+                      src={appPath("/brand/evenings/together.webp")}
+                      alt=""
+                      width={720}
+                      height={900}
+                      loading="lazy"
+                    />
+                  </picture>
+                </div>
+                <div className="k-card-body">
+                  <span className="k-leaf k-leaf-soon" aria-hidden="true">
+                    <Spark />
+                    <small>בקרוב</small>
+                  </span>
+                  <h3>הערב הבא כבר בדרך.</h3>
+                  <p className="k-card-sub">
+                    ברגע שייקבע תאריך, הוא יופיע כאן ראשון.
+                  </p>
+                  <a href="#evenings" className="k-link">
+                    בינתיים, הציצי בערבים שלנו <ArrowDown size={18} />
+                  </a>
+                </div>
               </div>
             )}
           </div>
         </section>
+
+        <Evenings events={events} />
 
         <section id="about" className="k-about">
           <div className="k-grain" aria-hidden="true" />
@@ -224,43 +275,22 @@ export default async function Home() {
                 מי אנחנו
               </p>
               <h2 data-reveal>
-                אנחנו <span className="k-nowrap">״אישה לאישה מלכה״</span>.
-                <br />
+                אנחנו <span className="k-nowrap">״אישה לאישה מלכה״.</span>{" "}
                 <em>ערבי נשים לזיכוי הרבות.</em>
               </h2>
               <p
                 data-reveal
                 style={{ "--reveal-delay": "80ms" } as React.CSSProperties}
               >
-                אירועים לנשים, ללא מטרות רווח. כל פעם מקום אחר וערב אחר, ומה
-                שמשותף לכולם הוא הביחד: שיעור שנשאר איתך, שולחן שמתמלא, ולילה
-                שמסתיים בחיוך.
+                כל פעם מקום אחר וערב אחר, ומה שמשותף לכולם הוא הביחד: שיעור
+                שנשאר איתך, שולחן שמתמלא, ולילה שמסתיים בחיוך.
               </p>
-              <ul className="k-kinds" aria-label="סוגי האירועים שלנו">
-                {[
-                  "שיעורי תורה עם רבניות",
-                  "מסיבות וערבי לילה",
-                  "הפרשת חלה",
-                  "ערבי העצמה נשית",
-                  "לילות בכותל וטיולים",
-                  "ועוד",
-                ].map((kind, i) => (
-                  <li
-                    key={kind}
-                    data-reveal
-                    style={
-                      {
-                        "--reveal-delay": `${120 + i * 40}ms`,
-                      } as React.CSSProperties
-                    }
-                  >
-                    {kind}
-                  </li>
-                ))}
-              </ul>
             </div>
-            <div>
-              <ol className="k-steps" aria-label="איך זה עובד">
+            <div className="k-about-steps">
+              <p className="k-eyebrow light" id="steps-title" data-reveal>
+                איך נרשמות
+              </p>
+              <ol className="k-steps" aria-labelledby="steps-title">
                 {steps.map((step, i) => (
                   <li
                     key={step.title}
@@ -269,7 +299,7 @@ export default async function Home() {
                       { "--reveal-delay": `${i * 90}ms` } as React.CSSProperties
                     }
                   >
-                    <span aria-hidden="true">0{i + 1}</span>
+                    <span aria-hidden="true">{i + 1}</span>
                     <div>
                       <b>{step.title}</b>
                       <p>{step.text}</p>
@@ -277,9 +307,11 @@ export default async function Home() {
                   </li>
                 ))}
               </ol>
-              <a href="#events" className="k-btn k-btn-rose" data-reveal>
-                נתראה בערב הבא <ArrowUpLeft size={18} />
-              </a>
+              {featured && (
+                <a href="#events" className="k-btn k-btn-rose" data-reveal>
+                  נתראה בערב הבא <ArrowUpLeft size={18} />
+                </a>
+              )}
             </div>
           </div>
           <span className="k-signoff" aria-hidden="true">

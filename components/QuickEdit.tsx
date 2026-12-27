@@ -1,30 +1,50 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
-import { Check, Loader2 } from "lucide-react";
+import { useEffect, useId, useRef, useState } from "react";
+import { Check, ChevronDown, Loader2 } from "lucide-react";
 import { Modal } from "./Modal";
 import { Switch } from "./Switch";
 import { api, fromLocalInput, toLocalInput } from "@/lib/client";
-import { KoralEvent, dateLabel, timeLabel } from "@/lib/types";
+import {
+  type EventState,
+  type KoralEvent,
+  dateLabel,
+  timeLabel,
+} from "@/lib/types";
 
-export type QuickField =
-  "title" | "starts_at" | "location" | "price" | "capacity" | "state";
+export type QuickField = "starts_at" | "capacity";
+
+const states: { value: EventState; label: string; note: string }[] = [
+  {
+    value: "published",
+    label: "פתוחה",
+    note: "האירוע באתר, ואפשר להירשם.",
+  },
+  {
+    value: "closed",
+    label: "סגורה",
+    note: "האירוע באתר, בלי הרשמות חדשות.",
+  },
+  { value: "draft", label: "טיוטה", note: "האירוע לא מוצג באתר." },
+];
 
 /*
- * The facts that change after publishing: when, where, how much, how many,
- * open or closed. One sheet, one save. Image and the long description stay
- * in the full editor.
+ * The facts that change after publishing: when, where, how many, how much,
+ * open or closed. One sheet, one save. The name hides in a drawer, and the
+ * picture and the long description stay in the full editor.
  */
 export function QuickEdit({
   event,
-  focus = "starts_at",
+  focus,
   onSaved,
   onClose,
 }: {
   event: KoralEvent;
+  /** The field she came for, when a button elsewhere sent her to it. */
   focus?: QuickField;
   onSaved: (event: KoralEvent) => void;
   onClose: () => void;
 }) {
+  const id = useId();
   const [form, setForm] = useState({
     title: event.title,
     subtitle: event.subtitle,
@@ -39,10 +59,13 @@ export function QuickEdit({
   });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const first = useRef<HTMLInputElement | HTMLSelectElement>(null);
+  const wanted = useRef<HTMLInputElement>(null);
   useEffect(() => {
-    first.current?.focus();
-  }, []);
+    if (!focus) return;
+    wanted.current?.focus({ preventScroll: true });
+    wanted.current?.select();
+    wanted.current?.scrollIntoView({ block: "center" });
+  }, [focus]);
   const set = (key: keyof typeof form, value: string | boolean) =>
     setForm((f) => ({ ...f, [key]: value }));
   let dateHint = "";
@@ -52,7 +75,6 @@ export function QuickEdit({
   } catch {
     dateHint = "";
   }
-  const ref = (field: QuickField) => (field === focus ? first : undefined);
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setBusy(true);
@@ -85,130 +107,186 @@ export function QuickEdit({
       setBusy(false);
     }
   }
+  const choices =
+    event.state === "archived"
+      ? [
+          ...states,
+          {
+            value: "archived" as const,
+            label: "בארכיון",
+            note: "האירוע שמור, ולא מוצג באתר.",
+          },
+        ]
+      : states;
   return (
-    <Modal title="עריכה מהירה" onClose={onClose}>
-      <form className="quick-edit" onSubmit={submit}>
-        <label>
-          שם האירוע
-          <input
-            ref={ref("title") as React.RefObject<HTMLInputElement>}
-            value={form.title}
-            onChange={(e) => set("title", e.target.value)}
-            minLength={2}
-            maxLength={120}
-            required
-          />
-        </label>
-        <label>
-          משפט קצר
-          <input
-            value={form.subtitle}
-            onChange={(e) => set("subtitle", e.target.value)}
-            maxLength={160}
-          />
-        </label>
-        <label>
-          תאריך ושעה · שעון ישראל
-          <input
-            ref={ref("starts_at") as React.RefObject<HTMLInputElement>}
-            type="datetime-local"
-            dir="ltr"
-            value={form.starts_at}
-            onChange={(e) => set("starts_at", e.target.value)}
-            required
-          />
-        </label>
-        <p className="field-hint date-hint" aria-live="polite">
-          {dateHint || "אחרי הבחירה התאריך יופיע כאן בעברית."}
-        </p>
-        <label>
-          שם המקום
-          <input
-            ref={ref("location") as React.RefObject<HTMLInputElement>}
-            value={form.location}
-            onChange={(e) => set("location", e.target.value)}
-            minLength={2}
-            maxLength={160}
-            required
-          />
-        </label>
-        <label>
-          כתובת לניווט · לא חובה
-          <input
-            value={form.address}
-            onChange={(e) => set("address", e.target.value)}
-            maxLength={250}
-          />
-        </label>
-        <div className="quick-edit-row">
+    <Modal
+      title="עריכה מהירה"
+      onClose={onClose}
+      locked={busy}
+      className="quick-sheet"
+      footer={
+        <>
+          {error && (
+            <p className="error-message" role="alert">
+              {error}
+            </p>
+          )}
+          <button
+            form={id}
+            className="button gold-button full-width"
+            disabled={busy}
+          >
+            {busy ? (
+              <Loader2 className="spin" size={18} />
+            ) : (
+              <Check size={18} />
+            )}
+            {busy ? "שומרת…" : "שמירת השינויים"}
+          </button>
+        </>
+      }
+    >
+      <form id={id} className="sheet-form" onSubmit={submit}>
+        <fieldset>
+          <legend>מתי ואיפה</legend>
           <label>
-            עלות בש״ח · 0 ללא עלות
+            תאריך ושעה
             <input
-              ref={ref("price") as React.RefObject<HTMLInputElement>}
-              type="number"
-              inputMode="numeric"
-              min={0}
-              max={100000}
-              value={form.price}
-              onChange={(e) => set("price", e.target.value)}
+              ref={focus === "starts_at" ? wanted : undefined}
+              type="datetime-local"
+              dir="ltr"
+              value={form.starts_at}
+              onChange={(e) => set("starts_at", e.target.value)}
+              required
+            />
+          </label>
+          <p className="sheet-hint is-date" aria-live="polite">
+            {dateHint || "אחרי הבחירה התאריך יופיע כאן בעברית."}
+          </p>
+          <label>
+            שם המקום
+            <input
+              value={form.location}
+              onChange={(e) => set("location", e.target.value)}
+              minLength={2}
+              maxLength={160}
               required
             />
           </label>
           <label>
-            מקומות · ריק ללא הגבלה
+            <span>
+              כתובת לניווט <small>לא חובה</small>
+            </span>
             <input
-              ref={ref("capacity") as React.RefObject<HTMLInputElement>}
-              type="number"
-              inputMode="numeric"
-              min={1}
-              max={100000}
-              value={form.capacity}
-              onChange={(e) => set("capacity", e.target.value)}
+              value={form.address}
+              onChange={(e) => set("address", e.target.value)}
+              maxLength={250}
+              placeholder="רחוב, מספר ועיר"
             />
           </label>
-        </div>
-        <label>
-          מצב ההרשמה
-          <select
-            ref={ref("state") as React.RefObject<HTMLSelectElement>}
-            value={form.state}
-            onChange={(e) => set("state", e.target.value)}
-          >
-            <option value="published">הרשמה פתוחה</option>
-            <option value="closed">הרשמה סגורה</option>
-            <option value="draft">טיוטה · לא מוצג באתר</option>
-            {event.state === "archived" && (
-              <option value="archived">בארכיון</option>
-            )}
-          </select>
-        </label>
-        <label>
-          קטגוריה
-          <input
-            value={form.category}
-            onChange={(e) => set("category", e.target.value)}
-            maxLength={60}
-            required
-          />
-        </label>
-        <Switch
-          checked={form.qr_enabled}
-          onChange={(v) => set("qr_enabled", v)}
-          label="כניסה עם QR"
-          hint="כרטיס עם קוד QR לכל מאושרת, לשליחה בוואטסאפ ולסריקה בכניסה."
-        />
-        {error && (
-          <p className="error-message" role="alert">
-            {error}
+        </fieldset>
+        <fieldset>
+          <legend>מקומות ועלות</legend>
+          <div className="sheet-pair">
+            <label>
+              כמה מקומות
+              <input
+                ref={focus === "capacity" ? wanted : undefined}
+                type="number"
+                inputMode="numeric"
+                min={1}
+                max={100000}
+                value={form.capacity}
+                onChange={(e) => set("capacity", e.target.value)}
+                placeholder="ללא הגבלה"
+              />
+            </label>
+            <label>
+              עלות בש״ח
+              <input
+                type="number"
+                inputMode="numeric"
+                min={0}
+                max={100000}
+                value={form.price}
+                onChange={(e) => set("price", e.target.value)}
+                required
+              />
+            </label>
+          </div>
+          <p className="sheet-hint">
+            {form.capacity.trim() ? "" : "בלי הגבלת מקומות. "}
+            {Number(form.price) > 0 ? "" : "ההשתתפות ללא עלות. "}
+            {event.approved > 0 &&
+              form.capacity.trim() &&
+              `כבר אושרו ${event.approved} מקומות.`}
           </p>
-        )}
-        <button className="button gold-button full-width" disabled={busy}>
-          {busy ? "שומרת…" : "שמירת השינויים"}
-          {busy ? <Loader2 className="spin" size={17} /> : <Check size={17} />}
-        </button>
-        <p className="field-hint quick-edit-note">
-          תמונה ותיאור מלא עורכים ב״עריכת האירוע״.
-        </p>
+        </fieldset>
+        <fieldset>
+          <legend>מצב ההרשמה</legend>
+          <div className="segments">
+            {choices.map((choice) => (
+              <label key={choice.value}>
+                <input
+                  type="radio"
+                  name="state"
+                  value={choice.value}
+                  checked={form.state === choice.value}
+                  onChange={() => set("state", choice.value)}
+                />
+                <span>{choice.label}</span>
+              </label>
+            ))}
+          </div>
+          <p className="sheet-hint" aria-live="polite">
+            {choices.find((choice) => choice.value === form.state)?.note}
+          </p>
+          <Switch
+            checked={form.qr_enabled}
+            onChange={(v) => set("qr_enabled", v)}
+            label="כניסה עם QR"
+            hint="כרטיס אישי לכל מאושרת, לסריקה בכניסה."
+          />
+        </fieldset>
+        <details
+          onInvalidCapture={(e) => {
+            // A closed drawer cannot show the browser's hint: open it first.
+            e.currentTarget.open = true;
+          }}
+        >
+          <summary>
+            שם, משפט קצר וקטגוריה
+            <ChevronDown size={18} aria-hidden="true" />
+          </summary>
+          <label>
+            שם האירוע
+            <input
+              value={form.title}
+              onChange={(e) => set("title", e.target.value)}
+              minLength={2}
+              maxLength={120}
+              required
+            />
+          </label>
+          <label>
+            משפט קצר
+            <input
+              value={form.subtitle}
+              onChange={(e) => set("subtitle", e.target.value)}
+              maxLength={160}
+            />
+          </label>
+          <label>
+            קטגוריה
+            <input
+              value={form.category}
+              onChange={(e) => set("category", e.target.value)}
+              maxLength={60}
+              required
+            />
+          </label>
+          <p className="sheet-hint">תמונה ותיאור מלא משנים ב״עריכה מלאה״.</p>
+        </details>
       </form>
     </Modal>
   );
