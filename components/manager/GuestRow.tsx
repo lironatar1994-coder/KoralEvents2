@@ -97,7 +97,7 @@ export function GuestRow({
               className={`guest-step payment-toggle ${row.paid ? "is-paid" : ""}`}
               data-tour={tour("paid")}
               disabled={busy}
-              aria-label={`${row.name}: ${row.paid ? "שולם, לחצי לביטול הסימון" : "לא שולם, לחצי לסימון שולם"}`}
+              aria-label={`${row.name}: ${row.paid ? "שילמה. לחצי לביטול הסימון" : "שילמה? לחצי לסימון ששילמה"}`}
               onClick={onPaid}
             >
               {row.paid ? (
@@ -105,7 +105,7 @@ export function GuestRow({
               ) : (
                 <i aria-hidden="true" />
               )}
-              {row.paid ? "שולם" : "לא שולם"}
+              {row.paid ? "שילמה" : "שילמה?"}
             </button>
           )}
           {event.qr_enabled && approved && (

@@ -222,8 +222,10 @@ test("manager creates a flyer event, approves requests, handles capacity and pay
     "href",
     /^https:\/\/wa.me\/972509999901\?text=/,
   ); // Verify target only; never send a message.
-  await page.getByRole("button", { name: /לא שולם, לחצי לסימון שולם/ }).click();
-  await expect(page.locator(".payment-toggle")).toContainText("שולם");
+  await page
+    .getByRole("button", { name: /שילמה\? לחצי לסימון ששילמה/ })
+    .click();
+  await expect(page.locator(".payment-toggle.is-paid")).toHaveText("שילמה");
   await visitor.reload();
   await visitor.getByLabel("השם המלא שלך").fill("משתתפת בהמתנה");
   await visitor.getByLabel("מספר הטלפון").fill("0509999902");

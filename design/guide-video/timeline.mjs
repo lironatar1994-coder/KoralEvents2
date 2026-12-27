@@ -7,8 +7,8 @@ let t = 0.7; const out = { lines: [], cards: [], chapters: [], scenes: [], subs:
 for (const s of S) {
   const start = t - (n || s.chapter ? 0 : 0.7); if (s.chapter) { n++; out.cards.push({ t, d: CARD, n: String(n), name: s.chapter }); t += LEAD; }
   for (const l of s.lines) {
-    const j = JSON.parse(fs.readFileSync(`tts/${l.id}.json`, "utf8"));
-    const dur = +execFileSync(FP, ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", `tts/${l.id}.mp3`]).toString();
+    const j = JSON.parse(fs.readFileSync(`ref/${l.id}.json`, "utf8"));
+    const dur = +execFileSync(FP, ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", `ref/${l.id}.mp3`]).toString();
     const toks = l.say.split(/\s+/), W = j.words; const end = W.at(-1).t + W.at(-1).d;
     // align spoken words with the written tokens (the voice drops punctuation and may split QR etc.)
     const clean = (x) => x.replace(/[^\u05d0-\u05eaA-Za-z0-9]/g, ""); let k = 0;
@@ -17,6 +17,8 @@ for (const s of S) {
     let cur = [];
     const flush = () => { if (cur.length) out.subs.push({ t: cur[0].t - 0.08, w: cur }); cur = []; };
     for (const w of words) { cur.push(w); const len = cur.map((x) => x.w).join(" ").length; if ((/[.?!:]$/.test(w.w) && len > 14) || (/,$/.test(w.w) && len > 24) || len > 44) flush(); } flush();
+    // never leave one or two short words alone on a subtitle
+    const mineS = out.subs.filter((c) => c.w[0].t >= t - 0.01), lastS = mineS.at(-1), prev = mineS.at(-2); if (prev && lastS.w.length <= 1 && [...prev.w, ...lastS.w].map((x) => x.w).join(" ").length < 62) { prev.w.push(...lastS.w); out.subs.pop(); }
     t += Math.min(dur, end + 0.25) + (l.hold ?? 0) + GAP;
   }
   t += TAIL - GAP + 0.25; const sc = { id: s.id, start, end: t }; out.scenes.push(sc); if (s.chapter) out.chapters.push({ n, name: s.chapter, start, end: t });

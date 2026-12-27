@@ -123,7 +123,7 @@ test("a slow answer never redraws rows as they were before a newer tap", async (
     await route.fulfill({ response });
   });
   const mark = (name: string) =>
-    page.getByRole("button", { name: `${name}: לא שולם` }).click();
+    page.getByRole("button", { name: `${name}: שילמה?` }).click();
   await mark("ראשונה בתור");
   await expect.poll(() => first).toBe(false);
   await mark("שנייה בתור");

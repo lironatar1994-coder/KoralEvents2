@@ -3,11 +3,12 @@ import json, subprocess, sys, wave, numpy as np
 from scipy.ndimage import uniform_filter1d
 FF="C:/Program Files/DownloadHelper CoApp/ffmpeg.exe"; SR=48000
 TL=json.load(open("timeline.json",encoding="utf-8")); N=int(TL["end"]*SR)
+WARM="highpass=f=75,equalizer=f=190:t=q:w=1:g=1.5,equalizer=f=3300:t=q:w=1.3:g=1.8,acompressor=threshold=-21dB:ratio=2.2:attack=8:release=130"
 def load(p):
-    r=subprocess.run([FF,"-loglevel","error","-i",p,"-f","f32le","-ac","1","-ar",str(SR),"-"],capture_output=True,check=True).stdout; return np.frombuffer(r,dtype="<f4").astype(float)
+    r=subprocess.run([FF,"-loglevel","error","-i",p,"-af",WARM,"-f","f32le","-ac","1","-ar",str(SR),"-"],capture_output=True,check=True).stdout; return np.frombuffer(r,dtype="<f4").astype(float)
 vo=np.zeros(N)
 for l in TL["lines"]:
-    x=load(f"tts/{l['id']}.mp3"); i=int(l["t"]*SR); j=min(N,i+len(x)); vo[i:j]+=x[:j-i]
+    x=load(f"ref/{l['id']}.mp3"); x=x*(.13/np.sqrt(np.mean(x[np.abs(x)>.01]**2))); i=int(l["t"]*SR); j=min(N,i+len(x)); vo[i:j]+=x[:j-i]
 vo*=.13/np.sqrt(np.mean(vo[np.abs(vo)>.01]**2))
 fx=np.zeros(N)
 import glob

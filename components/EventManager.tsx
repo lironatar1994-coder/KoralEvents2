@@ -375,7 +375,6 @@ export function EventManager({
     try {
       const { id } = await api<{ id: string }>("/api/admin/events", "POST", {
         ...event,
-        title: `${event.title.slice(0, 113)} (עותק)`,
         state: "draft",
       });
       router.push(`/admin/events/${id}/edit`);

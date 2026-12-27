@@ -31,7 +31,7 @@ export default async function GuidePage() {
       </header>
       <Guide eventId={example?.id ?? null} doorEventId={door?.id ?? null} />
       <p className="guide-help">
-        משהו לא עובד? מתקשרים ל־lawebs{" "}
+        משהו לא עובד? התקשרי ל־lawebs{" "}
         <a href="tel:+972508611888" dir="ltr">
           050-8611888
         </a>

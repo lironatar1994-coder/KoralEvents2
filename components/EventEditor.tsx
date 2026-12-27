@@ -646,12 +646,12 @@ export function EventEditor({ event }: { event?: KoralEvent }) {
                 checked={form.qr_enabled}
                 onChange={(v) => set("qr_enabled", v)}
                 label="כניסה עם QR"
-                hint="כל מאושרת מקבלת כרטיס עם קוד QR לשליחה בוואטסאפ. בכניסה סורקים אותו עם מצלמת הטלפון."
+                hint="כל מאושרת מקבלת כרטיס עם קוד QR לשליחה בוואטסאפ. בכניסה את סורקת אותו עם מצלמת הטלפון."
               />
               {form.qr_enabled && (
                 <p className="field-hint">
                   הטלפון שסורק צריך להיות מחובר לניהול. הסריקה פותחת עמוד בדיקה,
-                  ובלחיצה אחת מאשרים את הכניסה.
+                  ובלחיצה אחת את מאשרת את הכניסה.
                 </p>
               )}
             </div>
@@ -664,8 +664,7 @@ export function EventEditor({ event }: { event?: KoralEvent }) {
           {last && !online && (
             <p className="editor-next-hint">
               <Eye size={18} />
-              בתצוגה המקדימה תראי את העמוד כמו שהמשתתפות יראו אותו, ומשם
-              מפרסמים.
+              בתצוגה המקדימה תראי את העמוד כמו שהמשתתפות יראו אותו, ומשם תפרסמי.
             </p>
           )}
           <div className="editor-actions" ref={barRef}>

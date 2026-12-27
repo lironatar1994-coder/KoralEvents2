@@ -1,27 +1,23 @@
-# One mp3 + word timings per narration line; finished lines are kept, so a rerun only makes what is missing or changed.
-import asyncio, json, edge_tts, os, hashlib
-VOICE="he-IL-HilaNeural"; RATE=os.environ.get("RATE","-3%")
-S=json.load(open("script.json",encoding="utf-8")); sem=asyncio.Semaphore(3)
-async def take(l):
-    words=[]; audio=b""
-    async for c in edge_tts.Communicate(l["say"],VOICE,rate=RATE,boundary="WordBoundary").stream():
-        if c["type"]=="audio": audio+=c["data"]
-        elif c["type"]=="WordBoundary": words.append({"t":c["offset"]/1e7,"d":c["duration"]/1e7,"w":c["text"]})
-    return audio, words
+# Narration with Ava (multilingual). "tts" is what the voice reads when it differs from the subtitle. Finished lines are kept.
+import asyncio, json, edge_tts, os, hashlib, sys
+VOICE="en-US-AvaMultilingualNeural"; RATE=os.environ.get("RATE","-6%"); OUT=sys.argv[2] if len(sys.argv)>2 else "ref"
+S=json.load(open(sys.argv[1] if len(sys.argv)>1 else "script.json",encoding="utf-8")); sem=asyncio.Semaphore(5); os.makedirs(OUT,exist_ok=True)
 async def one(l):
-    key=hashlib.md5((l["say"]+RATE+VOICE).encode()).hexdigest(); p=f"tts/{l['id']}.json"
+    t=l.get("tts",l["say"]).replace("״",""); key=hashlib.md5((t+RATE+VOICE).encode()).hexdigest(); p=f"{OUT}/{l['id']}.json"
     if os.path.exists(p) and json.load(open(p,encoding="utf-8")).get("key")==key: return "kept"
     async with sem:
-        for _ in range(6):
+        for _ in range(4):
             try:
-                audio,words=await asyncio.wait_for(take(l),15)
-                if audio and words:
-                    open(f"tts/{l['id']}.mp3","wb").write(audio); json.dump({"key":key,"words":words},open(p,"w",encoding="utf-8"),ensure_ascii=False); return "made"
-            except Exception as e: last=repr(e)
+                a=b""; W=[]
+                async def go():
+                    nonlocal a
+                    async for c in edge_tts.Communicate(t,VOICE,rate=RATE,boundary="WordBoundary").stream():
+                        if c["type"]=="audio": a+=c["data"]
+                        elif c["type"]=="WordBoundary": W.append({"t":c["offset"]/1e7,"d":c["duration"]/1e7,"w":c["text"]})
+                await asyncio.wait_for(go(),11)
+                if a and W: open(f"{OUT}/{l['id']}.mp3","wb").write(a); json.dump({"key":key,"words":W},open(p,"w",encoding="utf-8"),ensure_ascii=False); return "made"
+            except Exception: pass
         return "FAILED "+l["id"]
 async def main():
-    L=[l for s in S for l in s["lines"]]; r=await asyncio.gather(*[one(l) for l in L])
-    print({k:r.count(k) for k in set(r)})
-    T=[json.load(open(f"tts/{l['id']}.json",encoding="utf-8"))["words"] for l in L if os.path.exists(f"tts/{l['id']}.json")]
-    print(len(T),"lines, speech", round(sum(w[-1]["t"]+w[-1]["d"] for w in T),1),"s")
+    L=[l for s in S for l in s["lines"]]; r=await asyncio.gather(*[one(l) for l in L]); print({k:r.count(k) for k in set(r)})
 asyncio.run(main())

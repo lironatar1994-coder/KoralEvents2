@@ -71,7 +71,7 @@ export function TicketSheet({
       <p className="ticket-sheet-note">
         {inside
           ? `נכנסה ב-${timeLabel(inside)}, ${dateLabel(inside)}.`
-          : "בכניסה סורקים את הקוד מהמסך שלה, או מסמנים כאן."}
+          : "בכניסה סרקי את הקוד מהמסך שלה, או סמני כאן."}
       </p>
       <div className="sheet-rows">
         <button
