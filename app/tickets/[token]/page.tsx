@@ -7,7 +7,6 @@ import {
   Clock3,
   MapPin,
   ScanLine,
-  Sparkles,
   Sun,
   Users,
 } from "lucide-react";
@@ -59,7 +58,6 @@ export default async function TicketPage({
       <main id="main" className="ticket-main">
         <Brand small />
         <p className="ticket-kicker">
-          <Sparkles size={14} />
           {inside ? "ברוכה הבאה" : ready ? "כרטיס הכניסה שלך" : "הכרטיס שלך"}
         </p>
         <article className={`ticket ${inside ? "is-inside" : ""}`}>

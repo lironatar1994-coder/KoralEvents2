@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { ArrowUpLeft, ShieldCheck } from "lucide-react";
+import { ArrowUpLeft } from "lucide-react";
 import { isAdmin } from "@/lib/auth";
 import { getTicket, registrations } from "@/lib/events";
 import { Brand } from "@/components/Brand";
@@ -37,9 +37,7 @@ export default async function CheckInPage({
       <div className="ticket-sky" aria-hidden="true" />
       <main id="main" className="ticket-main">
         <Brand small />
-        <p className="ticket-kicker">
-          <ShieldCheck size={14} /> בדיקת כניסה
-        </p>
+        <p className="ticket-kicker">בדיקת כניסה</p>
         <CheckIn
           initial={ticket}
           initialInside={inside}

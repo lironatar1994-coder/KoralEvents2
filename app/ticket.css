@@ -40,14 +40,12 @@
   animation: ticket-rise 0.7s var(--ease-out) both;
 }
 .ticket-kicker {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
   margin: 0;
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 20px;
-  color: var(--gold-light);
+  font-family: var(--display);
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--cream);
   animation: ticket-rise 0.7s var(--ease-out) 0.05s both;
 }
 

@@ -55,7 +55,6 @@ export function Evenings({ events }: { events: KoralEvent[] }) {
           <h2>
             איזה ערב <em>עושה לך חשק?</em>
           </h2>
-          <p className="k-section-note">התמונות להמחשה</p>
         </header>
       </div>
       <ul className="k-evenings-list" data-reveal>
@@ -116,6 +115,7 @@ export function Evenings({ events }: { events: KoralEvent[] }) {
           );
         })}
       </ul>
+      <p className="k-wrap k-evenings-note">התמונות להמחשה</p>
     </section>
   );
 }

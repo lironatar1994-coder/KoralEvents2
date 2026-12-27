@@ -1,5 +1,11 @@
 import type { Metadata } from "next";
-import { ArrowDown, ArrowUpLeft } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowUpLeft,
+  Heart,
+  MessageCircle,
+  PenLine,
+} from "lucide-react";
 import Link from "next/link";
 import { getEvents } from "@/lib/events";
 import { appPath } from "@/lib/paths";
@@ -55,16 +61,19 @@ const ribbon = [
 
 const steps = [
   {
-    title: "נרשמות",
-    text: "בשם ובטלפון בלבד. בלי סיסמאות, בלי תשלום באתר.",
+    icon: PenLine,
+    title: "משאירה שם וטלפון",
+    text: "בלי סיסמה, ובלי תשלום באתר.",
   },
   {
-    title: "המנהלת מאשרת",
-    text: "עוברת על הבקשה וחוזרת אלייך בהודעה או בטלפון.",
+    icon: MessageCircle,
+    title: "מקבלת אישור",
+    text: "המנהלת חוזרת אלייך בהודעה או בטלפון.",
   },
   {
-    title: "המקום שלך שמור",
-    text: "מוסיפות ליומן, מביאות חברה, ונפגשות.",
+    icon: Heart,
+    title: "באה, ומביאה חברה",
+    text: "המקום שלך כבר שמור.",
   },
 ];
 
@@ -116,9 +125,6 @@ export default async function Home({
           <div className="k-grain" aria-hidden="true" />
           <div className="k-wrap k-hero-body">
             <div className="k-hero-copy">
-              <p className="k-kicker">
-                <Spark /> לנשים בלבד · ללא מטרות רווח
-              </p>
               <h1 className="k-hero-title">
                 <span className="hero-line k-hero-intro">
                   <span>״אישה לאישה</span>
@@ -135,7 +141,10 @@ export default async function Home({
                   <path d="M3 18 C 60 4, 110 26, 170 12 S 270 4, 317 10" />
                 </svg>
               </span>
-              <p className="k-hero-sub">ערבי נשים לזיכוי הרבות.</p>
+              <p className="k-hero-sub">
+                ערבי נשים לזיכוי הרבות.
+                <span>לנשים בלבד, ללא מטרות רווח.</span>
+              </p>
               <div className="k-hero-actions">
                 {featured ? (
                   <a href="#events" className="k-btn k-btn-rose k-btn-down">
@@ -174,11 +183,7 @@ export default async function Home({
                   <ArrowUpLeft size={20} />
                 </span>
               </Link>
-            ) : (
-              <span className="k-hero-latin" aria-hidden="true">
-                women only · from the heart
-              </span>
-            )}
+            ) : null}
           </div>
         </section>
 
@@ -271,9 +276,6 @@ export default async function Home({
           <div className="k-grain" aria-hidden="true" />
           <div className="k-wrap k-about-grid">
             <div className="k-about-copy">
-              <p className="k-eyebrow light" data-reveal>
-                מי אנחנו
-              </p>
               <h2 data-reveal>
                 אנחנו <span className="k-nowrap">״אישה לאישה מלכה״.</span>{" "}
                 <em>ערבי נשים לזיכוי הרבות.</em>
@@ -286,37 +288,28 @@ export default async function Home({
                 שנשאר איתך, שולחן שמתמלא, ולילה שמסתיים בחיוך.
               </p>
             </div>
-            <div className="k-about-steps">
-              <p className="k-eyebrow light" id="steps-title" data-reveal>
-                איך נרשמות
-              </p>
+            <div className="k-about-steps" data-reveal>
+              <h3 id="steps-title">איך נרשמות?</h3>
               <ol className="k-steps" aria-labelledby="steps-title">
-                {steps.map((step, i) => (
-                  <li
-                    key={step.title}
-                    data-reveal
-                    style={
-                      { "--reveal-delay": `${i * 90}ms` } as React.CSSProperties
-                    }
-                  >
-                    <span aria-hidden="true">{i + 1}</span>
+                {steps.map(({ icon: Icon, title, text }) => (
+                  <li key={title}>
+                    <span aria-hidden="true">
+                      <Icon size={24} strokeWidth={1.8} />
+                    </span>
                     <div>
-                      <b>{step.title}</b>
-                      <p>{step.text}</p>
+                      <b>{title}</b>
+                      <p>{text}</p>
                     </div>
                   </li>
                 ))}
               </ol>
               {featured && (
-                <a href="#events" className="k-btn k-btn-rose" data-reveal>
+                <a href="#events" className="k-btn k-btn-rose">
                   נתראה בערב הבא <ArrowUpLeft size={18} />
                 </a>
               )}
             </div>
           </div>
-          <span className="k-signoff" aria-hidden="true">
-            See you there.
-          </span>
         </section>
       </main>
       <Footer />

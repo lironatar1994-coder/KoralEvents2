@@ -166,26 +166,6 @@
   letter-spacing: -0.01em;
   text-wrap: balance;
 }
-.public-site .k-eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 24px;
-  color: var(--rose-ink);
-  margin: 0 0 16px;
-}
-.public-site .k-eyebrow::before {
-  content: "";
-  width: 28px;
-  height: 1px;
-  background: currentColor;
-  opacity: 0.6;
-}
-.public-site .k-eyebrow.light {
-  color: var(--gold-2);
-}
 
 /* ---------- Buttons ---------- */
 .public-site .k-btn {
@@ -476,23 +456,6 @@
   align-items: end;
   gap: 48px;
 }
-.k-kicker {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 24px;
-  color: var(--champagne);
-  text-shadow: 0 1px 12px #000000b3;
-  margin: 0 0 20px;
-  animation: k-rise 0.6s var(--ease-out) both;
-}
-.k-kicker svg {
-  width: 14px;
-  height: 14px;
-  fill: var(--gold-2);
-}
 .k-hero-title {
   display: flex;
   flex-direction: column;
@@ -588,6 +551,9 @@
   margin: 0 0 28px;
   animation: k-rise 0.6s var(--ease-out) 0.3s both;
 }
+.k-hero-sub > span {
+  display: block;
+}
 .k-hero-actions {
   display: flex;
   flex-wrap: wrap;
@@ -603,17 +569,6 @@
     opacity: 1;
     transform: none;
   }
-}
-.k-hero-latin {
-  justify-self: end;
-  font-family: var(--latin);
-  font-style: italic;
-  font-weight: 500;
-  font-size: 22px;
-  line-height: 56px;
-  direction: ltr;
-  color: var(--champagne);
-  animation: k-rise 0.6s var(--ease-out) 0.55s both;
 }
 /* Next evening: a small glass ticket at the other corner. */
 .k-ticket {
@@ -772,9 +727,15 @@
   color: var(--rose);
 }
 .k-section-note {
-  font-size: 15px;
-  color: var(--ink-mute);
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--ink-soft);
   white-space: nowrap;
+}
+.k-evenings-note {
+  margin-top: 16px;
+  font-size: 14px;
+  color: var(--ink-mute);
 }
 .k-events {
   position: relative;
@@ -1080,9 +1041,9 @@
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 0 12px;
-  font-size: 13px;
-  line-height: 20px;
-  color: var(--ink-mute);
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--ink-soft);
 }
 .public-site .k-card h3 {
   font-size: 28px;
@@ -1334,56 +1295,68 @@
   margin: 28px 0 0;
   text-wrap: pretty;
 }
+
+/* How to sign up: a reply card, not a footnote. */
+.k-about-steps {
+  position: relative;
+  overflow: hidden;
+  padding: 44px 44px 40px;
+  border-radius: 28px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 50px 90px -40px #000;
+}
+.k-about-steps::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 5px;
+  background: linear-gradient(90deg, var(--rose), var(--gold-2), var(--rose));
+}
+.public-site .k-about-steps h3 {
+  margin: 0 0 32px;
+  font-size: clamp(32px, 3vw, 42px);
+  line-height: 1.1;
+}
 .k-steps {
-  list-style: none;
-  padding: 0;
+  display: grid;
+  gap: 28px;
   margin: 0;
+  padding: 0;
+  list-style: none;
 }
 .k-steps li {
   display: grid;
-  grid-template-columns: 40px minmax(0, 1fr);
+  grid-template-columns: 60px minmax(0, 1fr);
+  align-items: center;
   gap: 20px;
-  padding: 24px 0;
-  border-top: 1px solid var(--line-night);
 }
 .k-steps li > span {
-  font-family: var(--latin);
-  font-variant-numeric: lining-nums;
-  font-size: 48px;
-  line-height: 36px;
-  font-weight: 500;
-  color: var(--gold-2);
-  text-align: center;
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: var(--rose-soft);
+  color: var(--rose-ink);
 }
 .k-steps b {
   display: block;
   font-family: var(--display);
   font-weight: 700;
-  font-size: 24px;
-  line-height: 32px;
+  font-size: 25px;
+  line-height: 1.2;
 }
 .k-steps p {
   margin: 4px 0 0;
-  color: #d8cad6;
-  font-size: 16px;
-  line-height: 1.6;
+  font-size: 17px;
+  line-height: 1.5;
+  text-wrap: balance;
+  color: var(--ink-soft);
 }
 .k-about-steps > .k-btn {
-  margin-top: 24px;
-}
-.k-signoff {
-  position: absolute;
-  inset: auto var(--gutter) -0.2em auto;
-  z-index: -1;
-  font-family: var(--latin);
-  font-style: italic;
-  font-size: clamp(80px, 13vw, 190px);
-  line-height: 1;
-  color: #f4dfb00f;
-  white-space: nowrap;
-  direction: ltr;
-  pointer-events: none;
-  user-select: none;
+  width: 100%;
+  margin-top: 36px;
 }
 
 /* ---------- Footer ---------- */
@@ -2233,9 +2206,6 @@
   .k-ticket {
     max-width: 520px;
   }
-  .k-hero-latin {
-    display: none;
-  }
   .k-about-grid {
     grid-template-columns: 1fr;
   }
@@ -2373,9 +2343,6 @@
   .k-hero-media img {
     object-position: 42% 30%;
   }
-  .k-kicker {
-    margin-bottom: 12px;
-  }
   .k-hero-intro {
     font-size: clamp(30px, 9.4vw, 40px);
   }
@@ -2477,6 +2444,30 @@
   .k-evenings {
     padding-bottom: 80px;
   }
+  .k-section-note {
+    font-size: 17px;
+  }
+  .k-about-steps {
+    padding: 34px 24px 28px;
+    border-radius: 24px;
+  }
+  .public-site .k-about-steps h3 {
+    margin-bottom: 26px;
+  }
+  .k-steps {
+    gap: 24px;
+  }
+  .k-steps li {
+    grid-template-columns: 54px minmax(0, 1fr);
+    gap: 16px;
+  }
+  .k-steps li > span {
+    width: 54px;
+    height: 54px;
+  }
+  .k-steps b {
+    font-size: 23px;
+  }
   .k-about {
     padding: 72px 0 88px;
   }
@@ -2486,18 +2477,6 @@
   }
   .k-about-grid {
     gap: 56px;
-  }
-  .k-steps li {
-    gap: 16px;
-    padding: 20px 0;
-  }
-  .k-about-steps > .k-btn {
-    width: 100%;
-    justify-content: space-between;
-  }
-  .k-signoff {
-    inset: auto auto -0.16em 20px;
-    font-size: min(19vw, 96px);
   }
   .k-footer {
     padding-top: 48px;
