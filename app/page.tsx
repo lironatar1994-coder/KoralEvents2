@@ -1,26 +1,9 @@
 import type { Metadata } from "next";
-import {
-  ArrowDown,
-  ArrowUpLeft,
-  Heart,
-  MessageCircle,
-  PenLine,
-} from "lucide-react";
-import Link from "next/link";
+import { ArrowUp, Heart, MessageCircle, PenLine } from "lucide-react";
 import { getEvents } from "@/lib/events";
-import { appPath } from "@/lib/paths";
-import { timeLabel, weekdayLabel } from "@/lib/types";
 import { SITE_NAME, jsonLd, siteUrl } from "@/lib/site";
-import {
-  Header,
-  Footer,
-  EventCard,
-  DateLeaf,
-  countdownLabel,
-  daysUntil,
-} from "@/components/Public";
-import { Evenings } from "@/components/Evenings";
-import { Spark } from "@/components/Brand";
+import { Header, Footer, EventRow } from "@/components/Public";
+import { NextEvent, NoEvent } from "@/components/NextEvent";
 import { HeroSlides } from "@/components/HeroSlides";
 import { ScrollReveal } from "@/components/ScrollReveal";
 
@@ -48,16 +31,6 @@ export function generateMetadata(): Metadata {
     },
   };
 }
-
-const ribbon = [
-  "ערבי נשים",
-  "לילות בכותל",
-  "שיעורי תורה",
-  "הפרשות חלה",
-  "ערבי העצמה",
-  "מסיבות פורים",
-  "טיולי לילה",
-];
 
 const steps = [
   {
@@ -88,8 +61,9 @@ export default async function Home({
     const { show } = await searchParams;
     if (show) events = events.slice(0, Number(show));
   }
-  const [featured, ...rest] = events;
-  const openCount = events.filter((e) => e.state === "published").length;
+  // The event to sign up for: the nearest one that is open, or else the nearest.
+  const next = events.find((e) => e.state === "published") ?? events[0];
+  const others = events.filter((e) => e !== next);
   const structured = {
     "@context": "https://schema.org",
     "@graph": [
@@ -117,160 +91,46 @@ export default async function Home({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLd(structured) }}
       />
-      <Header empty={!featured} />
+      <Header register={next?.state === "published"} />
       <main id="main">
-        <section className="k-hero">
+        <section className="k-hero k-hero-home">
           <HeroSlides />
           <div className="k-hero-shade" aria-hidden="true" />
           <div className="k-grain" aria-hidden="true" />
-          <div className="k-wrap k-hero-body">
-            <div className="k-hero-copy">
-              <h1 className="k-hero-title">
-                <span className="hero-line k-hero-intro">
-                  <span>״אישה לאישה</span>
-                </span>
-                <span className="hero-line k-hero-word">
-                  <span>
-                    מלכה
-                    <i className="k-quote">״</i>
-                  </span>
-                </span>
-              </h1>
-              <span className="k-hero-flourish" aria-hidden="true">
-                <svg viewBox="0 0 320 26" preserveAspectRatio="none">
-                  <path d="M3 18 C 60 4, 110 26, 170 12 S 270 4, 317 10" />
-                </svg>
+          <div className="k-wrap k-hero-copy">
+            <h1 className="k-hero-title">
+              <span className="hero-line k-hero-intro">
+                <span>״אישה לאישה</span>
               </span>
-              <p className="k-hero-sub">
-                ערבי נשים לזיכוי הרבות.
-                <span>לנשים בלבד, ללא מטרות רווח.</span>
-              </p>
-              <div className="k-hero-actions">
-                {featured ? (
-                  <a href="#events" className="k-btn k-btn-rose k-btn-down">
-                    הערב הבא שלנו <ArrowDown size={20} />
-                  </a>
-                ) : (
-                  <a href="#evenings" className="k-btn k-btn-rose k-btn-down">
-                    הערבים שלנו <ArrowDown size={20} />
-                  </a>
-                )}
-                <a href="#about" className="k-btn k-btn-ghost">
-                  מי אנחנו
-                </a>
-              </div>
-            </div>
-            {featured ? (
-              <Link className="k-ticket" href={`/events/${featured.id}`}>
-                <DateLeaf value={featured.starts_at} />
-                <span className="k-ticket-body">
-                  <span className="k-ticket-label">
-                    {daysUntil(featured.starts_at) === 0
-                      ? "זה קורה הערב"
-                      : `הערב הבא · ${countdownLabel(featured.starts_at)}`}
-                  </span>
-                  <span className="k-ticket-title">{featured.title}</span>
-                  <span className="k-ticket-meta">
-                    <span>
-                      {weekdayLabel(featured.starts_at)} ·{" "}
-                      {timeLabel(featured.starts_at)}
-                    </span>
-                    <i> · </i>
-                    <span>{featured.location}</span>
-                  </span>
+              <span className="hero-line k-hero-word">
+                <span>
+                  מלכה
+                  <i className="k-quote">״</i>
                 </span>
-                <span className="k-ticket-arrow" aria-hidden="true">
-                  <ArrowUpLeft size={20} />
-                </span>
-              </Link>
-            ) : null}
+              </span>
+            </h1>
+            <p className="k-hero-sub">
+              ערבי נשים לזיכוי הרבות.
+              <span>לנשים בלבד, ללא מטרות רווח.</span>
+            </p>
           </div>
         </section>
 
-        <div className="k-ribbon" aria-hidden="true">
-          <div className="k-ribbon-track">
-            {[...ribbon, ...ribbon, ...ribbon, ...ribbon].map((text, i) => (
-              <span key={i}>
-                {text} <Spark />
-              </span>
-            ))}
-          </div>
-        </div>
-
-        <section className="k-events" id="events">
+        <section className="k-next" id="events" aria-label="האירוע הבא">
           <div className="k-wrap">
-            <header className="k-section-head" data-reveal>
-              <h2>
-                הערבים <em>הקרובים</em>
-              </h2>
-              {openCount > 0 && (
-                <p className="k-section-note">
-                  {openCount === 1
-                    ? "ערב אחד פתוח להרשמה"
-                    : `${openCount} ערבים פתוחים להרשמה`}
-                </p>
-              )}
-            </header>
-            {featured ? (
-              <>
-                <EventCard
-                  event={featured}
-                  index={0}
-                  variant="featured"
-                  reveal
-                />
-                {rest.length > 0 && (
-                  <div className="k-grid">
-                    {rest.map((event, index) => (
-                      <EventCard
-                        key={event.id}
-                        event={event}
-                        index={index + 1}
-                        variant="compact"
-                        reveal
-                      />
-                    ))}
-                  </div>
-                )}
-              </>
-            ) : (
-              <div className="k-card-featured k-empty" data-reveal>
-                <div className="k-card-media">
-                  <picture>
-                    <source
-                      media="(min-width: 1000px)"
-                      srcSet={appPath("/brand/evenings/together-wide.webp")}
-                      width={900}
-                      height={600}
-                    />
-                    <img
-                      src={appPath("/brand/evenings/together.webp")}
-                      alt=""
-                      width={720}
-                      height={900}
-                      loading="lazy"
-                    />
-                  </picture>
-                </div>
-                <div className="k-card-body">
-                  <span className="k-leaf k-leaf-soon" aria-hidden="true">
-                    <Spark />
-                    <small>בקרוב</small>
-                  </span>
-                  <h3>הערב הבא כבר בדרך.</h3>
-                  <p className="k-card-sub">
-                    ברגע שייקבע תאריך, הוא יופיע כאן ראשון.
-                  </p>
-                  <a href="#evenings" className="k-link">
-                    בינתיים, הציצי בערבים שלנו <ArrowDown size={18} />
-                  </a>
-                </div>
+            {next ? <NextEvent event={next} /> : <NoEvent />}
+            {others.length > 0 && (
+              <div className="k-more">
+                <h2>
+                  {others.length === 1 ? "ויש עוד אירוע" : "ויש עוד אירועים"}
+                </h2>
+                {others.map((event) => (
+                  <EventRow key={event.id} event={event} />
+                ))}
               </div>
             )}
           </div>
         </section>
-
-        <Evenings events={events} />
 
         <section id="about" className="k-about">
           <div className="k-grain" aria-hidden="true" />
@@ -284,8 +144,8 @@ export default async function Home({
                 data-reveal
                 style={{ "--reveal-delay": "80ms" } as React.CSSProperties}
               >
-                כל פעם מקום אחר וערב אחר, ומה שמשותף לכולם הוא הביחד: שיעור
-                שנשאר איתך, שולחן שמתמלא, ולילה שמסתיים בחיוך.
+                מסיבת פורים, חנוכה, הפרשת חלה, לילה בכותל. כל פעם אירוע אחד
+                מיוחד, ומה שמשותף לכולם הוא הביחד.
               </p>
             </div>
             <div className="k-about-steps" data-reveal>
@@ -303,9 +163,9 @@ export default async function Home({
                   </li>
                 ))}
               </ol>
-              {featured && (
-                <a href="#events" className="k-btn k-btn-rose">
-                  נתראה בערב הבא <ArrowUpLeft size={18} />
+              {next?.state === "published" && (
+                <a href="#registration" className="k-btn k-btn-rose">
+                  להרשמה לאירוע הבא <ArrowUp size={18} />
                 </a>
               )}
             </div>

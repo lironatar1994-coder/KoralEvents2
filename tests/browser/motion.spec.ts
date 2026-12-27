@@ -18,16 +18,19 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
           "none",
         );
       }
-      await page.locator(".event-card").first().click();
+      // Signing up happens right on the home page, for the event shown there.
+      const eventId = (await page
+        .locator(".k-next-photo")
+        .getAttribute("href"))!.split("/")[2];
+      let sentTo = "";
       await expect(
         page.locator(".registration-box form > button"),
       ).toBeEnabled();
       // Exercise both server outcomes without creating registrations.
-      await page.route("**/api/events/*/register", (route) =>
-        route.fulfill({
-          json: { status },
-        }),
-      );
+      await page.route("**/api/events/*/register", (route) => {
+        sentTo = route.request().url();
+        return route.fulfill({ json: { status } });
+      });
       await page.locator('input[name="name"]').fill("בדיקת הנפשה");
       await page.locator('input[name="phone"]').fill("0501234567");
       await page
@@ -38,6 +41,7 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
       await page.locator(".registration-box form > button").click();
       const confirmation = page.locator(".registration-success");
       await expect(confirmation).toBeVisible();
+      expect(sentTo).toContain(`/api/events/${eventId}/register`);
       await expect(confirmation.locator("h3")).toHaveCSS(
         "animation-name",
         "none",

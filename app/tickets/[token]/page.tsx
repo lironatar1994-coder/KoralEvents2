@@ -38,7 +38,7 @@ const waiting: Record<string, { title: string; text: string }> = {
     text: "אם זו טעות, כתבי למנהלת והיא תסדר את זה.",
   },
   "qr-off": {
-    title: "לערב הזה לא צריך QR.",
+    title: "לאירוע הזה לא צריך QR.",
     text: "מגיעות עם השם, וזהו. נתראה שם.",
   },
 };
@@ -163,7 +163,7 @@ export default async function TicketPage({
             </a>
           )}
           <Link className="k-btn k-btn-ghost" href={`/events/${e.id}`}>
-            לפרטי הערב <ArrowUpLeft size={17} />
+            לפרטי האירוע <ArrowUpLeft size={17} />
           </Link>
         </div>
         {ready && !inside && (

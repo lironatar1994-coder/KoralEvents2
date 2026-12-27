@@ -25,7 +25,7 @@ const steps = ["תמונה ושם", "מתי ואיפה", "מקומות ועלו�
 const kinds = ["שיעור תורה", "הפרשת חלה", "לילה בכותל", "ערב העצמה", "מסיבה"];
 /* What to say, in place, when a field stops her from going on. */
 const missing: Record<string, string> = {
-  title: "איך קוראים לערב? צריך לפחות שתי אותיות.",
+  title: "איך קוראים לאירוע? צריך לפחות שתי אותיות.",
   category: "כתבי מה סוג האירוע, או בחרי אחת מההצעות.",
   starts_at: "בחרי תאריך ושעה.",
   location: "איפה נפגשות? אפשר גם לכתוב ״המיקום יעודכן בהמשך״.",
@@ -213,7 +213,7 @@ export function EventEditor({ event }: { event?: KoralEvent }) {
     if (state === "published" && !form.image) {
       setPreview(false);
       goTo(0);
-      setImageError("עוד רגע מפרסמות. חסרה רק תמונה לערב.");
+      setImageError("עוד רגע מפרסמות. חסרה רק תמונה לאירוע.");
       return;
     }
     setBusy(true);
@@ -286,7 +286,7 @@ export function EventEditor({ event }: { event?: KoralEvent }) {
             <ArrowRight size={18} />
             {event ? "חזרה לאירוע" : "חזרה לאירועים"}
           </Link>
-          <h1>{event ? "עריכת האירוע." : "ערב חדש."}</h1>
+          <h1>{event ? "עריכת האירוע." : "אירוע חדש."}</h1>
           <p>
             {!event
               ? "שלושה מסכים קצרים, ואת מוכנה לפרסם."
@@ -357,7 +357,7 @@ export function EventEditor({ event }: { event?: KoralEvent }) {
                 <span className="upload-icon">
                   <ImagePlus size={24} />
                 </span>
-                <strong>התמונה של הערב</strong>
+                <strong>התמונה של האירוע</strong>
                 <span className="for-touch">לחצי לבחירת תמונה או פלייר</span>
                 <span className="for-mouse">
                   גררי לכאן תמונה או פלייר, או לחצי לבחירה
@@ -564,7 +564,7 @@ export function EventEditor({ event }: { event?: KoralEvent }) {
                 <textarea
                   value={form.description}
                   onChange={(e) => set("description", e.target.value)}
-                  placeholder="מה קורה בערב, מה כלול, ומה כדאי להביא."
+                  placeholder="מה קורה באירוע, מה כלול, ומה כדאי להביא."
                   rows={5}
                   maxLength={5000}
                 />

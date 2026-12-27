@@ -204,7 +204,7 @@ export function EventManager({
   const askPublish = () =>
     setAsk({
       title: "לפרסם את האירוע?",
-      body: "הערב יופיע באתר, וההרשמה תיפתח.",
+      body: "האירוע יופיע באתר, וההרשמה תיפתח.",
       confirm: "פרסום האירוע",
       icon: <Send size={18} />,
       run: async () => {
@@ -361,7 +361,7 @@ export function EventManager({
               text: `${added.name} נוספה. לאשר אותה כבר עכשיו?`,
               action: { label: "אישור", onClick: () => void approve(added) },
             }
-          : { text: `${form.name} נוספה לרשימת ההמתנה, כי הערב מלא` },
+          : { text: `${form.name} נוספה לרשימת ההמתנה, כי האירוע מלא` },
       );
     } catch (e) {
       setError((e as Error).message);

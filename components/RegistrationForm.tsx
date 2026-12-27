@@ -12,7 +12,6 @@ import {
   Loader2,
   Lock,
   MessageCircle,
-  Sparkles,
 } from "lucide-react";
 import { SuccessCheck } from "./SuccessCheck";
 import { GuestStepper } from "./GuestStepper";
@@ -39,10 +38,13 @@ export function RegistrationForm({
   event,
   open,
   full,
+  onHome = false,
 }: {
   event: KoralEvent;
   open: boolean;
   full: boolean;
+  /** Inside the invitation on the home page: nowhere to go back to. */
+  onHome?: boolean;
 }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -121,11 +123,13 @@ export function RegistrationForm({
     return (
       <div className="registration-closed">
         <Heart size={24} />
-        <h3>ההרשמה לערב הזה נסגרה.</h3>
-        <p>אולי ניפגש בערב אחר.</p>
-        <Link className="k-btn k-btn-paper" href="/#events">
-          לשאר הערבים <ArrowUpLeft size={18} />
-        </Link>
+        <h3>ההרשמה לאירוע הזה סגורה.</h3>
+        <p>ניפגש באירוע הבא.</p>
+        {!onHome && (
+          <Link className="k-btn k-btn-paper" href="/#events">
+            לאירוע הבא <ArrowUpLeft size={18} />
+          </Link>
+        )}
       </div>
     );
   const when = `${dateLabel(event.starts_at, { weekday: "long" })} · ${timeLabel(event.starts_at)}`;
@@ -137,8 +141,11 @@ export function RegistrationForm({
       `&location=${encodeURIComponent(event.address || event.location)}` +
       `&details=${encodeURIComponent("״אישה לאישה מלכה״ · Koral Events · לנשים בלבד")}`;
   function shareUrl() {
+    // Always the event's own page, also when she signed up on the home page.
     const link =
-      typeof window === "undefined" ? "" : window.location.href.split("#")[0];
+      typeof window === "undefined"
+        ? ""
+        : `${window.location.origin}${appPath(`/events/${event.id}`)}`;
     return `https://wa.me/?text=${encodeURIComponent(
       `היי! נרשמתי ל״${event.title}״ ב-${when}. בואי איתי? ${link}`,
     )}`;
@@ -182,7 +189,7 @@ export function RegistrationForm({
             </h3>
             <p>
               {success === "waitlist"
-                ? "הערב מלא כרגע. אם יתפנה מקום, המנהלת תיצור איתך קשר."
+                ? "האירוע מלא כרגע. אם יתפנה מקום, המנהלת תיצור איתך קשר."
                 : "המקום עדיין לא מאושר. המנהלת תעבור על הבקשה ותחזור אלייך בהודעה או בטלפון."}
             </p>
             <div className="success-actions">
@@ -212,16 +219,10 @@ export function RegistrationForm({
               <h3>{full ? "רשימת ההמתנה" : "שומרות לך מקום."}</h3>
               <p>
                 {full
-                  ? "הערב מלא כרגע, אבל מקומות מתפנים."
+                  ? "האירוע מלא כרגע. השאירי פרטים, ואם יתפנה מקום נודיע לך."
                   : "שם וטלפון, וזהו. המנהלת מאשרת וחוזרת אלייך."}
               </p>
             </div>
-            {full && (
-              <p className="k-reg-full">
-                <Sparkles size={16} />
-                <span>השאירי פרטים, ואם יתפנה מקום נודיע לך.</span>
-              </p>
-            )}
             <label>
               השם המלא שלך
               <input
@@ -282,10 +283,14 @@ export function RegistrationForm({
         )}
       </div>
       {!success && (
-        <div className={`mobile-register-bar ${barAside ? "is-hidden" : ""}`}>
-          <Link href="/#events" className="k-bar-back" aria-label="כל הערבים">
-            <ArrowRight size={22} />
-          </Link>
+        <div
+          className={`mobile-register-bar ${barAside ? "is-hidden" : ""} ${onHome ? "is-home" : ""}`}
+        >
+          {!onHome && (
+            <Link href="/" className="k-bar-back" aria-label="לעמוד הבית">
+              <ArrowRight size={22} />
+            </Link>
+          )}
           <a className="k-btn k-btn-rose k-btn-down" href="#registration">
             {full ? "לרשימת ההמתנה" : "אני באה"}
             <ArrowDown size={20} />

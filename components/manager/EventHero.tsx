@@ -46,7 +46,7 @@ export function EventHero({
           <span className={`badge state-${event.state}`}>
             {eventStateLabels[event.state]}
           </span>
-          {past && live && <span className="badge">הערב כבר היה</span>}
+          {past && live && <span className="badge">האירוע כבר היה</span>}
           {event.qr_enabled && (
             <span className="badge badge-qr">
               <QrIcon size={13} /> <span>כניסה עם </span>QR

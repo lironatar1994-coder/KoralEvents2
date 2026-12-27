@@ -75,7 +75,7 @@ export function EventPreview({
               <span className="is-gold">{countdownLabel(e.starts_at)}</span>
             )}
           </p>
-          <Title className="ep-title">{text(e.title, "שם הערב")}</Title>
+          <Title className="ep-title">{text(e.title, "שם האירוע")}</Title>
           {subtitle && <p className="ep-sub">{subtitle}</p>}
         </div>
       </div>

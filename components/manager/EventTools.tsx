@@ -29,7 +29,7 @@ export function EventTools({
     {
       icon: <Copy size={20} />,
       name: "שכפול אירוע",
-      note: "אותו ערב, תאריך חדש",
+      note: "אותו אירוע, תאריך חדש",
       run: onDuplicate,
     },
     event.state === "published" && {

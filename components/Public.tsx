@@ -83,21 +83,21 @@ export function Price({ price }: { price: number }) {
 }
 
 /* With no evening on the calendar the header leads to the kinds of evenings. */
-export function Header({ empty = false }: { empty?: boolean }) {
-  const next = empty ? "/#evenings" : "/#events";
+export function Header({ register = false }: { register?: boolean }) {
   return (
     <header className="k-header">
       <HeaderScroll />
       <div className="k-wrap k-header-row">
         <Brand />
         <nav className="k-nav" aria-label="ניווט ראשי">
-          {!empty && <Link href="/#events">הערבים הקרובים</Link>}
-          <Link href="/#evenings">סוגי הערבים</Link>
+          <Link href="/#events">האירוע הבא</Link>
           <Link href="/#about">מי אנחנו</Link>
         </nav>
-        <Link href={next} className="k-btn k-btn-ghost k-btn-down">
-          {empty ? "הערבים שלנו" : "הערב הבא"} <ArrowDown size={16} />
-        </Link>
+        {register && (
+          <a href="#registration" className="k-btn k-btn-ghost k-btn-down">
+            להרשמה <ArrowDown size={16} />
+          </a>
+        )}
       </div>
     </header>
   );
@@ -113,8 +113,7 @@ export function Footer() {
             <p className="k-footer-tag">״אישה לאישה מלכה״</p>
           </div>
           <nav className="k-footer-links" aria-label="קישורים בתחתית העמוד">
-            <Link href="/#events">הערבים הקרובים</Link>
-            <Link href="/#evenings">סוגי הערבים</Link>
+            <Link href="/#events">האירוע הבא</Link>
             <Link href="/#about">מי אנחנו</Link>
             <Link href="/admin">כניסת מנהלת</Link>
           </nav>
@@ -212,102 +211,25 @@ function StateTag({ event }: { event: KoralEvent }) {
   );
 }
 
-export function EventCard({
-  event,
-  index = 0,
-  variant = "featured",
-  reveal = false,
-}: {
-  event: KoralEvent;
-  index?: number;
-  variant?: "featured" | "compact";
-  reveal?: boolean;
-}) {
-  const style = {
-    "--reveal-delay": `${Math.min(index, 4) * 60}ms`,
-  } as React.CSSProperties;
-  const revealAttr = reveal ? { "data-reveal": "" } : {};
-  const weekday = weekdayLabel(event.starts_at);
-  if (variant === "compact")
-    return (
-      <Link
-        href={`/events/${event.id}`}
-        className="event-card k-card"
-        style={style}
-        {...revealAttr}
-      >
-        <CardMedia event={event}>
-          <EventImage event={event} compact />
-          <DateLeaf value={event.starts_at} />
-          <StateTag event={event} />
-          <SeatsTag event={event} />
-        </CardMedia>
-        <div className="k-card-body">
-          <p className="k-card-kicker">
-            <span>{event.category}</span>
-            <span className="k-countdown">
-              {countdownLabel(event.starts_at)}
-            </span>
-          </p>
-          <h3>{event.title}</h3>
-          <p className="k-facts">
-            <span>
-              <Clock3 size={15} /> {weekday} · {timeLabel(event.starts_at)}
-            </span>
-            <span>
-              <MapPin size={15} /> {event.location}
-            </span>
-          </p>
-          <div className="k-card-foot">
-            <Price price={event.price} />
-            <span className="k-arrow" aria-hidden="true">
-              <ArrowUpLeft size={20} />
-            </span>
-          </div>
-        </div>
-      </Link>
-    );
+/* Another event, in one quiet line: the next one keeps the stage. */
+export function EventRow({ event }: { event: KoralEvent }) {
   return (
-    <Link
-      href={`/events/${event.id}`}
-      className="event-card k-card-featured"
-      style={style}
-      {...revealAttr}
-    >
-      <CardMedia event={event}>
-        <EventImage event={event} />
-        <span className="k-tag">{event.category}</span>
+    <Link href={`/events/${event.id}`} className="event-card k-row">
+      <DateLeaf value={event.starts_at} />
+      <span className="k-row-text">
+        <b>{event.title}</b>
+        <span>
+          {weekdayLabel(event.starts_at)}, {timeLabel(event.starts_at)} ·{" "}
+          {event.location}
+        </span>
+      </span>
+      <span className="k-row-end">
         <StateTag event={event} />
-        <SeatsTag event={event} />
-      </CardMedia>
-      <div className="k-card-body">
-        <div className="k-card-date">
-          <DateLeaf value={event.starts_at} />
-          <span className="k-card-date-text">
-            <b>{dateLabel(event.starts_at, { weekday: "long" })}</b>
-            <span>
-              בשעה {timeLabel(event.starts_at)} ·{" "}
-              <span className="k-countdown">
-                {countdownLabel(event.starts_at)}
-              </span>
-            </span>
-          </span>
-        </div>
-        <h3>{event.title}</h3>
-        {event.subtitle && <p className="k-card-sub">{event.subtitle}</p>}
-        <p className="k-facts">
-          <span>
-            <MapPin size={16} /> {event.location}
-          </span>
-        </p>
-        <div className="k-card-foot">
-          <span className="k-card-cta">
-            {event.state === "closed" ? "לפרטי הערב" : "אני באה"}{" "}
-            <ArrowUpLeft size={18} />
-          </span>
-          <Price price={event.price} />
-        </div>
-      </div>
+        <Price price={event.price} />
+        <span className="k-arrow" aria-hidden="true">
+          <ArrowUpLeft size={20} />
+        </span>
+      </span>
     </Link>
   );
 }

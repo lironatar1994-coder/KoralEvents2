@@ -8,10 +8,10 @@ export default function NotFound() {
       <Header />
       <NightScene
         title="הרגע הזה לא נמצא."
-        text="אולי הקישור השתנה, או שהערב כבר עבר."
+        text="אולי הקישור השתנה, או שהאירוע כבר עבר."
       >
         <Link className="k-btn k-btn-rose" href="/#events">
-          לערבים הקרובים <ArrowUpLeft size={18} />
+          לאירוע הבא <ArrowUpLeft size={18} />
         </Link>
       </NightScene>
       <Footer />

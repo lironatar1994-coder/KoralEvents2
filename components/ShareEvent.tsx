@@ -14,7 +14,7 @@ export function ShareEvent({ title, when }: { title: string; when: string }) {
     setNative("share" in navigator);
     setLink(window.location.href.split("#")[0]);
   }, []);
-  const text = `היי! ראיתי ערב שנראה לי בשבילנו: ״${title}״, ${when}. בואי איתי?`;
+  const text = `היי! ראיתי אירוע שנראה לי בשבילנו: ״${title}״, ${when}. בואי איתי?`;
   async function share() {
     try {
       await navigator.share({ title, text, url: link });

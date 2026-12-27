@@ -178,7 +178,7 @@ export function CheckIn({
       </div>
       <dl className="door-facts">
         <div>
-          <dt>הערב</dt>
+          <dt>האירוע</dt>
           <dd>
             {e.title}
             <small>

@@ -14,7 +14,7 @@ import {
   Header,
   Footer,
   EventImage,
-  EventCard,
+  EventRow,
   SeatsTag,
   countdownLabel,
 } from "@/components/Public";
@@ -40,7 +40,7 @@ function seoDescription(e: KoralEvent) {
   return (
     text.length >= 60
       ? text
-      : `${text}. פרטי הערב, תאריך, מיקום ומידע להרשמה באתר אישה לאישה מלכה.`
+      : `${text}. פרטי האירוע, תאריך, מיקום ומידע להרשמה באתר אישה לאישה מלכה.`
   ).slice(0, 180);
 }
 export async function generateMetadata({
@@ -51,7 +51,7 @@ export async function generateMetadata({
   const e = await getEvent((await params).id);
   const url = e ? siteUrl(`/events/${encodeURIComponent(e.id)}`) : undefined;
   return {
-    title: e?.title || "הערב הזה לא נמצא",
+    title: e?.title || "האירוע הזה לא נמצא",
     robots: { index: !!e, follow: !!e },
     alternates: url ? { canonical: url } : undefined,
     description: e ? seoDescription(e) : undefined,
@@ -98,13 +98,13 @@ export default async function EventPage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLd(structured) }}
       />
-      <Header empty={!upcoming.length} />
+      <Header register={open} />
       <main id="main">
         <section className={`k-poster ${flyer ? "is-flyer" : ""}`}>
           <Link
             href="/#events"
             className="k-poster-back"
-            aria-label="כל הערבים"
+            aria-label="לעמוד הבית"
           >
             <ArrowRight size={22} />
           </Link>
@@ -203,21 +203,13 @@ export default async function EventPage({
 
         {others.length > 0 && (
           <section className="k-related">
-            <div className="k-wrap">
-              <header className="k-section-head" data-reveal>
-                <h2>עוד ערבים שמחכים לנו.</h2>
-              </header>
-              <div className="k-grid">
-                {others.map((event, index) => (
-                  <EventCard
-                    key={event.id}
-                    event={event}
-                    index={index}
-                    variant="compact"
-                    reveal
-                  />
-                ))}
-              </div>
+            <div className="k-wrap k-more">
+              <h2>
+                {others.length === 1 ? "ויש עוד אירוע" : "ויש עוד אירועים"}
+              </h2>
+              {others.map((event) => (
+                <EventRow key={event.id} event={event} />
+              ))}
             </div>
           </section>
         )}

@@ -294,7 +294,7 @@ function FirstEvening() {
   return (
     <section className="welcome">
       <div className="welcome-copy">
-        <h2>הערב הראשון מתחיל כאן.</h2>
+        <h2>האירוע הראשון מתחיל כאן.</h2>
         <p>
           שלושה מסכים קצרים, ויש לך עמוד אירוע מעוצב עם הרשמה. משתפות את הקישור,
           ומכאן את מאשרת.
@@ -356,7 +356,7 @@ function EmptyTab({
         <Archive size={26} />
         <h2>עוד אין אירועים שעברו</h2>
         <p>
-          אחרי הערב האירוע עובר לכאן לבד, עם רשימת המשתתפות. אפשר לשכפל אותו
+          אחרי שהוא מסתיים, האירוע עובר לכאן לבד, עם רשימת המשתתפות. אפשר לשכפל אותו
           לתאריך חדש.
         </p>
       </section>
@@ -380,11 +380,11 @@ function EmptyTab({
   return (
     <section className="ev-empty">
       <CalendarHeart size={26} />
-      <h2>אין ערבים קרובים כרגע</h2>
+      <h2>אין אירועים קרובים כרגע</h2>
       <p>
         {past > 0
-          ? "אפשר להתחיל ערב חדש, או לחזור על ערב שהצליח: פתחי אותו ולחצי על ״שכפול אירוע״."
-          : "כשתפרסמי ערב, הוא יופיע כאן ובאתר."}
+          ? "אפשר לפתוח אירוע חדש, או לחזור על אירוע שהצליח: פתחי אותו ולחצי על ״שכפול אירוע״."
+          : "כשתפרסמי אירוע, הוא יופיע כאן ובאתר."}
       </p>
       <div className="ev-empty-actions">
         <Link className="button gold-button" href="/admin/events/new">
@@ -440,7 +440,7 @@ export function AdminDashboard({
         </h1>
         {live.length > 0 && (
           <p>
-            {live.length === 1 ? "ערב אחד קרוב" : `${live.length} ערבים קרובים`}
+            {live.length === 1 ? "אירוע אחד קרוב" : `${live.length} אירועים קרובים`}
             {seats > 0 &&
               (seats === 1
                 ? ", מקום אחד כבר תפוס"
