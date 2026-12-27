@@ -135,3 +135,25 @@ test("a slow answer never redraws rows as they were before a newer tap", async (
     data: { ...event, state: "archived" },
   });
 });
+
+test("the guide is on the main screen, opens, and stays closed once closed", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/admin/login");
+  await page.getByLabel("הסיסמה שלך").fill(process.env.ADMIN_PASSWORD!);
+  await page.getByRole("button", { name: "כניסה לניהול" }).click();
+  await expect(page).toHaveURL(/\/admin$/);
+  await page.getByRole("link", { name: /המדריך שלך/ }).click();
+  await expect(page).toHaveURL(/\/admin\/guide$/);
+  await expect(page.locator("video")).toBeVisible();
+  await page.goto("/admin");
+  await page.getByRole("button", { name: /הסתרת המדריך/ }).click();
+  await expect(page.locator(".guide-card")).toHaveCount(0);
+  await page.reload();
+  await expect(page.locator(".dash-head")).toBeVisible();
+  await expect(page.locator(".guide-card")).toHaveCount(0);
+  await expect(
+    page.getByRole("link", { name: "מדריך", exact: true }),
+  ).toBeVisible();
+});

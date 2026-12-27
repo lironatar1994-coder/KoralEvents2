@@ -10,6 +10,7 @@ import {
   FilePenLine,
   ImagePlus,
   MapPin,
+  Play,
   Plus,
   UserRoundCheck,
   Users,
@@ -22,7 +23,8 @@ import {
   eventStateLabels,
 } from "@/lib/types";
 import { DateLeaf, EventImage, daysUntil } from "./Public";
-import { dashboardGroups } from "@/lib/dashboard";
+import { dashboardGroups, guideCardCookie } from "@/lib/dashboard";
+import { appPath } from "@/lib/paths";
 
 type Tab = "upcoming" | "pending" | "draft" | "archive";
 
@@ -289,6 +291,37 @@ function PendingBar({
   );
 }
 
+/* The guide, in plain sight. She can close it; the link in the header stays. */
+function GuideCard({ onClose }: { onClose: () => void }) {
+  return (
+    <section className="guide-card" aria-label="המדריך שלך">
+      <Link href="/admin/guide">
+        <img
+          src={appPath("/guide/card.webp")}
+          alt=""
+          width={720}
+          height={384}
+        />
+        <span className="guide-card-play" aria-hidden="true">
+          <Play size={20} fill="currentColor" />
+        </span>
+        <span className="guide-card-text">
+          <b>המדריך שלך</b>
+          <small>סרטון קצר, והסבר על כל מסך</small>
+        </span>
+      </Link>
+      <button
+        type="button"
+        aria-label="הסתרת המדריך מהמסך הראשי"
+        title="הסתרה. המדריך נשאר למעלה, ב״מדריך״"
+        onClick={onClose}
+      >
+        <X size={18} />
+      </button>
+    </section>
+  );
+}
+
 function FirstEvening() {
   return (
     <section className="welcome">
@@ -403,8 +436,15 @@ function EmptyTab({
   );
 }
 
-export function AdminDashboard({ events }: { events: KoralEvent[] }) {
+export function AdminDashboard({
+  events,
+  guideCard = true,
+}: {
+  events: KoralEvent[];
+  guideCard?: boolean;
+}) {
   const [tab, setTab] = useState<Tab>("upcoming");
+  const [showGuide, setShowGuide] = useState(guideCard);
   const groups = dashboardGroups(events);
   const shown = groups[tab];
   const live = groups.upcoming;
@@ -458,6 +498,14 @@ export function AdminDashboard({ events }: { events: KoralEvent[] }) {
             open={tab === "pending"}
             onToggle={() => setTab(tab === "pending" ? "upcoming" : "pending")}
           />
+          {showGuide && (
+            <GuideCard
+              onClose={() => {
+                document.cookie = `${guideCardCookie}=off; path=/; max-age=31536000; samesite=lax`;
+                setShowGuide(false);
+              }}
+            />
+          )}
           <Tabs items={tabs} value={tab} onChange={setTab} />
           {!shown.length ? (
             <EmptyTab

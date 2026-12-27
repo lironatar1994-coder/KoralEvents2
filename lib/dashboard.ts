@@ -1,5 +1,8 @@
 import type { KoralEvent } from "./types";
 
+/** Set to "off" on a device where she closed the guide card. */
+export const guideCardCookie = "koral_guide_card";
+
 export function dashboardGroups(events: KoralEvent[], now = Date.now()) {
   const upcoming = events.filter(
     (e) =>
