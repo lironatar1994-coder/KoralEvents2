@@ -30,7 +30,10 @@ test("home shows the coming events and the past ones; a past event takes no sign
 
   // On a wide screen the picture stands in a frame, below the menu.
   await page.setViewportSize({ width: 1440, height: 900 });
-  const frame = (await page.locator(".detail-visual").boundingBox())!;
+  const frame = await page.locator(".detail-visual").evaluate((el) => {
+    const box = el.getBoundingClientRect();
+    return { width: box.width, top: box.top + scrollY };
+  });
   expect(frame.width).toBeLessThan(1400);
-  expect(frame.y).toBeGreaterThan(60);
+  expect(frame.top).toBeGreaterThan(60);
 });

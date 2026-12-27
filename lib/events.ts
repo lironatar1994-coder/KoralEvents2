@@ -228,6 +228,13 @@ export async function registrations(eventId: string) {
   );
   return rows.map(cleanRegistration);
 }
+/** Everyone who waits for an answer in an event that is still ahead. */
+export async function waitingRegistrations() {
+  const { rows } = await query<Registration & { event_id: string }>(
+    `SELECT r.* FROM registrations r JOIN events e ON e.id=r.event_id WHERE r.status='pending' AND e.state IN ('published','closed') AND e.starts_at>strftime('%Y-%m-%dT%H:%M:%fZ','now') ORDER BY e.starts_at ASC, r.created_at ASC`,
+  );
+  return rows.map((r) => ({ ...cleanRegistration(r), event_id: r.event_id }));
+}
 const cleanRegistration = (r: Registration): Registration => ({
   ...r,
   paid: Boolean(r.paid),

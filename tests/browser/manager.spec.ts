@@ -162,3 +162,76 @@ test("the guide film plays right on the main screen and can be hidden", async ({
   await expect(page.locator(".dash-head")).toBeVisible();
   await expect(page.locator(".film")).toHaveCount(0);
 });
+
+/* The main screen answers requests by itself: approve, then send her the word. */
+test("a request is approved on the main screen, and a full event says so", async ({
+  page,
+}) => {
+  await page.goto("/admin/login");
+  await page.getByLabel("הסיסמה שלך").fill(process.env.ADMIN_PASSWORD!);
+  await page.getByRole("button", { name: "כניסה לניהול" }).click();
+  await expect(page).toHaveURL(/\/admin$/);
+  const origin = process.env.APP_ORIGIN!;
+  const headers = { Origin: origin };
+  // One seat, tomorrow, so its requests come first in the list.
+  const { id } = await (
+    await page.request.post("/api/admin/events", {
+      headers,
+      data: {
+        title: "בדיקת אישור מהיר",
+        starts_at: new Date(Date.now() + 86400000).toISOString(),
+        location: "אולם בדיקה",
+        price: 0,
+        capacity: 1,
+        image: "",
+        image_mode: "cover",
+        state: "closed",
+        category: "בדיקה",
+        qr_enabled: false,
+      },
+    })
+  ).json();
+  const endpoint = `/api/admin/events/${id}`;
+  try {
+    for (const [name, phone] of [
+      ["ראשונה בתור", "0509999931"],
+      ["שנייה בתור", "0509999932"],
+    ])
+      await page.request.post(`${endpoint}/registrations`, {
+        headers,
+        data: { name, phone, guests: 1 },
+      });
+    await page.goto("/admin", { waitUntil: "networkidle" });
+    const inbox = page.locator(".inbox");
+    const count = Number(await inbox.locator("header strong").innerText());
+    await inbox
+      .getByRole("button", { name: "אישור השתתפות של ראשונה בתור" })
+      .click();
+    const send = inbox.getByRole("link", {
+      name: "שליחת אישור בוואטסאפ לראשונה בתור",
+    });
+    await expect(send).toBeVisible();
+    const href = new URL((await send.getAttribute("href"))!);
+    expect(href.pathname).toBe("/972509999931");
+    expect(href.searchParams.get("text")).toContain(`${origin}/events/${id}`);
+    await expect(inbox.locator("header strong")).toHaveText(String(count - 1));
+    await inbox
+      .getByRole("button", { name: "אישור השתתפות של שנייה בתור" })
+      .click();
+    await expect(inbox.getByRole("alert")).toContainText("האירוע מלא");
+    const rows = await (
+      await page.request.get(`${endpoint}/registrations`)
+    ).json();
+    expect(
+      Object.fromEntries(
+        rows.map((r: { name: string; status: string }) => [r.name, r.status]),
+      ),
+    ).toEqual({ "ראשונה בתור": "approved", "שנייה בתור": "pending" });
+  } finally {
+    const event = await (await page.request.get(endpoint)).json();
+    await page.request.patch(endpoint, {
+      headers,
+      data: { ...event, state: "archived" },
+    });
+  }
+});

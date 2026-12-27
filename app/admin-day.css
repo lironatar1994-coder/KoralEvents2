@@ -1,0 +1,215 @@
+/* =====================================================================
+   The hour of the day in Jerusalem, as colours. AdminShell puts data-time on
+   .admin-app (lib/daytime.ts). Every pair of text and ground here has a
+   contrast of 4.5 or more; keep it so when a colour changes.
+   ===================================================================== */
+
+.admin-app[data-time="dawn"] {
+  --bg: #fbeae4;
+  --card: #fffaf8;
+  --panel: #fffaf8;
+  --panel-light: #fdf1ec;
+  --text: #3a1b28;
+  --ink: #3a1b28;
+  --ink-soft: #6b4350;
+  --ink-mute: #7a5360;
+  --muted: #7a5360;
+  --rose: #bf3f52;
+  --gold: #bf3f52;
+  --rose-deep: #9e2f42;
+  --rose-ink: #9b2c40;
+  --rose-soft: #fad5d2;
+  --on-accent: #ffffff;
+  --champagne: #99602a;
+  --gold-2: #e6a877;
+  --paper: #fdf1ec;
+  --paper-2: #f8ddd4;
+  --paper-3: #f1cfc4;
+  --raised: #fffaf8;
+  --glow-1: #ff9e8555;
+  --glow-2: #ffd3a366;
+  --ok: #1f7a47;
+  --ok-soft: #dff3e6;
+  --warn: #7d5200;
+  --warn-soft: #fbeccd;
+  --wait: #5b3a8a;
+  --wait-soft: #ebe3f7;
+  --wa: #0f6f39;
+  --wa-soft: #ddf5e6;
+  color-scheme: light;
+}
+
+.admin-app[data-time="morning"] {
+  --bg: #eaf4fa;
+  --card: #ffffff;
+  --panel: #ffffff;
+  --panel-light: #f3f9fc;
+  --text: #122a3a;
+  --ink: #122a3a;
+  --ink-soft: #3f5b6d;
+  --ink-mute: #516b7c;
+  --muted: #516b7c;
+  --rose: #1b6d99;
+  --gold: #1b6d99;
+  --rose-deep: #12547a;
+  --rose-ink: #135a82;
+  --rose-soft: #cfe7f4;
+  --on-accent: #ffffff;
+  --champagne: #8a6420;
+  --gold-2: #d9b366;
+  --paper: #f3f9fc;
+  --paper-2: #dcebf4;
+  --paper-3: #cadfeb;
+  --raised: #ffffff;
+  --glow-1: #7cc6ee4d;
+  --glow-2: #fff0c266;
+  --ok: #1f7a47;
+  --ok-soft: #dff3e6;
+  --warn: #7d5200;
+  --warn-soft: #fbeccd;
+  --wait: #5b3a8a;
+  --wait-soft: #ebe3f7;
+  --wa: #0f6f39;
+  --wa-soft: #ddf5e6;
+  color-scheme: light;
+}
+
+.admin-app[data-time="noon"] {
+  --bg: #fbf5df;
+  --card: #fffdf6;
+  --panel: #fffdf6;
+  --panel-light: #fdf9ea;
+  --text: #2b2a15;
+  --ink: #2b2a15;
+  --ink-soft: #565333;
+  --ink-mute: #67633f;
+  --muted: #67633f;
+  --rose: #5e6b1c;
+  --gold: #5e6b1c;
+  --rose-deep: #48530f;
+  --rose-ink: #4d5912;
+  --rose-soft: #e6eabf;
+  --on-accent: #ffffff;
+  --champagne: #8a6400;
+  --gold-2: #e3b53c;
+  --paper: #fdf9ea;
+  --paper-2: #f3ebc9;
+  --paper-3: #e8deb2;
+  --raised: #fffdf6;
+  --glow-1: #ffd54a4d;
+  --glow-2: #cfe08a55;
+  --ok: #1f7a47;
+  --ok-soft: #dff3e6;
+  --warn: #7d5200;
+  --warn-soft: #fbeccd;
+  --wait: #5b3a8a;
+  --wait-soft: #ebe3f7;
+  --wa: #0f6f39;
+  --wa-soft: #ddf5e6;
+  color-scheme: light;
+}
+
+.admin-app[data-time="golden"] {
+  --bg: #fde8cd;
+  --card: #fffaf2;
+  --panel: #fffaf2;
+  --panel-light: #fef1df;
+  --text: #3b1c0c;
+  --ink: #3b1c0c;
+  --ink-soft: #6a4028;
+  --ink-mute: #7a4f35;
+  --muted: #7a4f35;
+  --rose: #b0451a;
+  --gold: #b0451a;
+  --rose-deep: #8f3510;
+  --rose-ink: #8f3712;
+  --rose-soft: #ffd3ad;
+  --on-accent: #ffffff;
+  --champagne: #94590c;
+  --gold-2: #eda63e;
+  --paper: #fef1df;
+  --paper-2: #fadcb8;
+  --paper-3: #f3cb9e;
+  --raised: #fffaf2;
+  --glow-1: #ff8a3355;
+  --glow-2: #ffc94d66;
+  --ok: #1f7a47;
+  --ok-soft: #dff3e6;
+  --warn: #7d5200;
+  --warn-soft: #fbeccd;
+  --wait: #5b3a8a;
+  --wait-soft: #ebe3f7;
+  --wa: #0f6f39;
+  --wa-soft: #ddf5e6;
+  color-scheme: light;
+}
+
+.admin-app[data-time="evening"] {
+  --bg: #2c1a40;
+  --card: #3b2553;
+  --panel: #3b2553;
+  --panel-light: #442b5e;
+  --text: #fff2f6;
+  --ink: #fff2f6;
+  --ink-soft: #e3cddd;
+  --ink-mute: #ccb2c9;
+  --muted: #ccb2c9;
+  --rose: #cb386c;
+  --gold: #cb386c;
+  --rose-deep: #b52f60;
+  --rose-ink: #ffa9c4;
+  --rose-soft: #5e2d5c;
+  --on-accent: #ffffff;
+  --champagne: #f0c98a;
+  --gold-2: #f0b98a;
+  --paper: #442b5e;
+  --paper-2: #4a3066;
+  --paper-3: #573975;
+  --raised: #573975;
+  --glow-1: #ff6f9145;
+  --glow-2: #ff9d5c3d;
+  --ok: #86e3ad;
+  --ok-soft: #1e4a3c;
+  --warn: #ffd58a;
+  --warn-soft: #55401f;
+  --wait: #d5bcff;
+  --wait-soft: #4a3a78;
+  --wa: #86e3ad;
+  --wa-soft: #1e4a3c;
+  color-scheme: dark;
+}
+
+.admin-app[data-time="night"] {
+  --bg: #0e1430;
+  --card: #1a2247;
+  --panel: #1a2247;
+  --panel-light: #212a54;
+  --text: #f1f3ff;
+  --ink: #f1f3ff;
+  --ink-soft: #c6cdec;
+  --ink-mute: #a7b0d8;
+  --muted: #a7b0d8;
+  --rose: #ebc67c;
+  --gold: #ebc67c;
+  --rose-deep: #f6dba1;
+  --rose-ink: #f3d596;
+  --rose-soft: #343a63;
+  --on-accent: #1b1636;
+  --champagne: #f3d596;
+  --gold-2: #ebc67c;
+  --paper: #212a54;
+  --paper-2: #263060;
+  --paper-3: #303b72;
+  --raised: #303b72;
+  --glow-1: #5b6fe03d;
+  --glow-2: #ebc67c24;
+  --ok: #86e3ad;
+  --ok-soft: #1e4a3c;
+  --warn: #ffd58a;
+  --warn-soft: #55401f;
+  --wait: #d5bcff;
+  --wait-soft: #4a3a78;
+  --wa: #86e3ad;
+  --wa-soft: #1e4a3c;
+  color-scheme: dark;
+}

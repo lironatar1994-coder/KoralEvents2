@@ -1,6 +1,19 @@
 "use client";
 import { useEffect, useState } from "react";
 
+const keyOf = (eventId: string) => `koral-told:${eventId}`;
+/** The same note, written from a screen that does not list the event. */
+export function rememberTold(eventId: string, id: string) {
+  try {
+    const saved = JSON.parse(localStorage.getItem(keyOf(eventId)) || "[]");
+    const ids = Array.isArray(saved) ? saved : [];
+    if (!ids.includes(id))
+      localStorage.setItem(keyOf(eventId), JSON.stringify([...ids, id]));
+  } catch {
+    /* Nowhere to keep it. */
+  }
+}
+
 /*
  * Who already got her approval message, as far as this phone knows: a hint
  * for the manager, not a record. It is read after the first render, so the
@@ -8,7 +21,7 @@ import { useEffect, useState } from "react";
  * simply shows no hints.
  */
 export function useTold(eventId: string) {
-  const key = `koral-told:${eventId}`;
+  const key = keyOf(eventId);
   const [ids, setIds] = useState<string[]>([]);
   useEffect(() => {
     try {

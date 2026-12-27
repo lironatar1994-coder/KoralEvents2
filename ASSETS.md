@@ -86,3 +86,7 @@ Made with Codex image_generation. All people and events are made up. Shared look
 - `public/demo/challah-evening.webp`: five women braid challah in an arched hall.
 - `public/demo/empowerment-evening.webp`: a speaker in burgundy and women around her.
 - `public/demo/past-*.webp` (a square crop for the string of prints) and `past-*-wide.webp`, for events that already were: women with prayer books at the Western Wall by lantern light (same reference), a circle dance in Purim costumes, a rabbanit laughing with four women on a sofa, four women holding challahs in a courtyard, two women embracing at the end of an empowerment evening.
+
+## The six skies of the management app (2026-12-27)
+
+`public/brand/day/{dawn,morning,noon,golden,evening,night}.webp`: made with Codex image_generation. First `morning` (a view from a stone terrace over old Jerusalem stone houses, hills, cypress and olive trees, calm empty sky for text, bougainvillea on the far left, no people, text, flags, domes, minarets or crosses). The other five are edits of that picture: exactly the same view, only the hour and the light change.

@@ -245,7 +245,7 @@
   opacity: 0;
   box-shadow:
     0 0 0 3px var(--rose),
-    0 0 0 9px #c6405f40,
+    0 0 0 9px color-mix(in srgb, var(--rose) 25%, transparent),
     0 0 0 200vmax #1a11208c;
   transition: opacity 0.25s;
 }
@@ -276,7 +276,7 @@
   margin-inline: auto;
   padding: 22px 24px 20px;
   border-radius: 24px;
-  background: #fff;
+  background: var(--card);
   color: var(--text);
   box-shadow: 0 30px 80px -16px #1a1120b3;
   pointer-events: auto;
@@ -304,7 +304,7 @@
   cursor: pointer;
 }
 .admin-app .tour-close:hover {
-  background: #23161f0d;
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
 }
 .admin-app .tour-count {
   margin: 0 0 6px;

@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import "./typography.css";
 import "./site.css";
+import "./admin-day.css";
 import "./admin-theme.css";
 import "./admin-dashboard.css";
 import "./admin-manager.css";

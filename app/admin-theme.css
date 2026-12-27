@@ -4,46 +4,22 @@
    and dashboard.css; every rule here is scoped to .admin-app.
    ===================================================================== */
 .admin-app {
-  --bg: #f4ede3;
-  --panel: #ffffff;
-  --panel-light: #fbf7f1;
-  --text: #23161f;
-  --muted: #6f5c6b;
-  --line: #23161f1a;
-  --gold: #c6405f;
-  --rose: #c6405f;
-  --rose-deep: #a3304b;
-  --rose-ink: #8d2741;
-  --rose-soft: #f2d5dc;
-  --ink: #23161f;
-  --ink-soft: #5b4658;
-  --ink-mute: #6f5c6b;
-  --champagne: #b98a3c;
-  --gold-2: #d9b366;
-  --paper: #f7f1e8;
-  --paper-2: #f1e8da;
-  --paper-3: #e9dece;
-  --ok: #1f7a47;
-  --ok-soft: #dff3e6;
-  --warn: #8a5a00;
-  --warn-soft: #fbeccd;
-  --wait: #5b3a8a;
-  --wait-soft: #ebe3f7;
+  /* The colours themselves change with the hour: admin-day.css. */
+  --line: color-mix(in srgb, var(--ink) 11%, transparent);
   --radius: 20px;
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
   --shadow: 0 24px 60px -34px #23161f4d;
-  color-scheme: light;
   background:
-    radial-gradient(ellipse 55% 35% at 100% 0%, #c6405f1a, transparent 70%),
-    radial-gradient(ellipse 45% 35% at 0% 100%, #b98a3c1f, transparent 70%),
+    radial-gradient(ellipse 60% 45% at 100% 0%, var(--glow-1), transparent 70%),
+    radial-gradient(ellipse 55% 45% at 0% 100%, var(--glow-2), transparent 70%),
     var(--bg);
   color: var(--text);
   -webkit-font-smoothing: antialiased;
 }
 .admin-app ::selection {
   background: var(--rose);
-  color: #fff;
+  color: var(--on-accent);
 }
 .admin-app .muted {
   color: var(--muted);
@@ -74,7 +50,7 @@
   border-radius: 50%;
 }
 .admin-app .icon-button:hover {
-  background: #23161f0d;
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
   color: var(--text);
 }
 .admin-app .back-link {
@@ -95,7 +71,7 @@
 }
 .admin-app .admin-empty {
   border-style: dashed;
-  border-color: #23161f33;
+  border-color: color-mix(in srgb, var(--ink) 20%, transparent);
   background: var(--panel-light);
   box-shadow: none;
 }
@@ -147,21 +123,21 @@
 }
 .admin-app .gold-button {
   background: var(--rose);
-  color: #fff;
-  box-shadow: 0 14px 34px -12px #c6405f80;
+  color: var(--on-accent);
+  box-shadow: 0 14px 34px -12px color-mix(in srgb, var(--rose) 50%, transparent);
 }
 .admin-app .gold-button:hover {
   background: var(--rose-deep);
-  box-shadow: 0 20px 40px -14px #c6405fa6;
+  box-shadow: 0 20px 40px -14px color-mix(in srgb, var(--rose) 65%, transparent);
 }
 .admin-app .outline-button {
-  background: #fff;
-  border-color: #23161f2b;
+  background: var(--card);
+  border-color: color-mix(in srgb, var(--ink) 17%, transparent);
   color: var(--text);
 }
 .admin-app .outline-button:hover {
   background: var(--paper);
-  border-color: #23161f55;
+  border-color: color-mix(in srgb, var(--ink) 33%, transparent);
 }
 @media (hover: hover) and (pointer: fine) {
   .admin-app .button:not(:disabled):hover {
@@ -192,8 +168,8 @@
 .admin-app input,
 .admin-app select,
 .admin-app textarea {
-  background: #fff;
-  border: 1px solid #23161f2b;
+  background: var(--card);
+  border: 1px solid color-mix(in srgb, var(--ink) 17%, transparent);
   border-radius: 14px;
   color: var(--text);
   min-height: 50px;
@@ -205,14 +181,14 @@
 }
 .admin-app input::placeholder,
 .admin-app textarea::placeholder {
-  color: #9d8c9a;
+  color: color-mix(in srgb, var(--ink) 58%, var(--card));
   font-weight: 400;
 }
 @media (hover: hover) and (pointer: fine) {
   .admin-app input:hover,
   .admin-app select:hover,
   .admin-app textarea:hover {
-    border-color: #23161f55;
+    border-color: color-mix(in srgb, var(--ink) 33%, transparent);
   }
 }
 .admin-app input:focus-visible,
@@ -220,10 +196,10 @@
 .admin-app textarea:focus-visible {
   outline: none;
   border-color: var(--rose);
-  box-shadow: 0 0 0 4px #c6405f26;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--rose) 15%, transparent);
 }
 .admin-app select option {
-  background: #fff;
+  background: var(--card);
   color: var(--text);
 }
 .admin-app button:focus-visible,
@@ -239,8 +215,8 @@
   font-weight: 600;
 }
 .admin-app .error-message {
-  background: #fbe4e8;
-  border: 1px solid #c6405f55;
+  background: color-mix(in srgb, var(--rose) 13%, var(--card));
+  border: 1px solid color-mix(in srgb, var(--rose) 33%, transparent);
   color: var(--rose-ink);
   border-radius: 12px;
 }
@@ -255,7 +231,7 @@
 }
 .admin-app .stepper {
   background: var(--paper);
-  border-color: #23161f2b;
+  border-color: color-mix(in srgb, var(--ink) 17%, transparent);
 }
 
 /* The on/off switch. */
@@ -275,8 +251,8 @@
     background 0.25s;
 }
 .admin-app .switch-row.is-on {
-  border-color: #c6405f66;
-  background: #fdf3f5;
+  border-color: color-mix(in srgb, var(--rose) 40%, transparent);
+  background: color-mix(in srgb, var(--rose) 7%, var(--card));
 }
 .admin-app .switch-text {
   display: flex;
@@ -312,8 +288,8 @@
   position: absolute;
   inset: 0;
   border-radius: 999px;
-  background: #d8cdd5;
-  border: 1px solid #23161f1a;
+  background: color-mix(in srgb, var(--ink) 26%, var(--card));
+  border: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
   transition: background 0.25s;
 }
 .admin-app .switch i::after {
@@ -324,7 +300,7 @@
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  background: #fff;
+  background: var(--card);
   box-shadow: 0 2px 6px #23161f4d;
   transition: transform 0.3s var(--ease-out);
 }

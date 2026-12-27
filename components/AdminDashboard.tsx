@@ -11,9 +11,7 @@ import {
   ImagePlus,
   MapPin,
   Plus,
-  UserRoundCheck,
   Users,
-  X,
 } from "lucide-react";
 import {
   KoralEvent,
@@ -23,9 +21,12 @@ import {
 } from "@/lib/types";
 import { DateLeaf, EventImage, daysUntil } from "./Public";
 import { dashboardGroups, guideCardCookie } from "@/lib/dashboard";
+import { Greeting, Sky } from "./DayTime";
 import { GuideFilm } from "./GuideFilm";
+import { Inbox, type Waiting } from "./manager/Inbox";
+import { NextUp } from "./manager/NextUp";
 
-type Tab = "upcoming" | "pending" | "draft" | "archive";
+type Tab = "upcoming" | "draft" | "archive";
 
 function countdown(value: string) {
   const n = daysUntil(value);
@@ -156,7 +157,7 @@ function PastRow({ event: e, first }: { event: KoralEvent; first: boolean }) {
           </span>
         </span>
         <span className="past-state">
-          {e.state === "archived" ? eventStateLabels.archived : "האירוע עבר"}
+          {e.state === "archived" ? "בארכיון" : "מוצג באתר"}
         </span>
         <ArrowLeft size={18} />
       </Link>
@@ -227,69 +228,6 @@ function Tabs({
   );
 }
 
-function PendingBar({
-  events,
-  open,
-  onToggle,
-}: {
-  events: KoralEvent[];
-  open: boolean;
-  onToggle: () => void;
-}) {
-  const total = events.reduce((n, e) => n + e.pending, 0);
-  if (!total)
-    return (
-      <p className="pending-calm" data-tour="pending">
-        <span aria-hidden="true">
-          <Check size={16} strokeWidth={2.5} />
-        </span>
-        הכול מטופל. אין בקשות שממתינות לאישור.
-      </p>
-    );
-  const inside = (
-    <>
-      <span className="pending-icon" aria-hidden="true">
-        <UserRoundCheck size={22} />
-      </span>
-      <strong className="pending-number">{total}</strong>
-      <span className="pending-text">
-        <b>{total === 1 ? "בקשה ממתינה לאישור" : "בקשות ממתינות לאישור"}</b>
-        <small>
-          {open
-            ? "מוצגים רק האירועים שיש בהם בקשות"
-            : events.length === 1
-              ? events[0].title
-              : `ב-${events.length} אירועים`}
-        </small>
-      </span>
-      <span className="pending-go">
-        <span>{open ? "הצגת כל האירועים" : "לטיפול"}</span>
-        {open ? <X size={18} /> : <ArrowLeft size={18} />}
-      </span>
-    </>
-  );
-  /* Requests in one event only: go straight to them. */
-  return events.length === 1 ? (
-    <Link
-      className="pending-bar"
-      data-tour="pending"
-      href={`/admin/events/${events[0].id}?status=pending`}
-    >
-      {inside}
-    </Link>
-  ) : (
-    <button
-      type="button"
-      className={`pending-bar ${open ? "is-open" : ""}`}
-      data-tour="pending"
-      aria-pressed={open}
-      onClick={onToggle}
-    >
-      {inside}
-    </button>
-  );
-}
-
 function FirstEvening() {
   return (
     <section className="welcome">
@@ -356,24 +294,8 @@ function EmptyTab({
         <Archive size={26} />
         <h2>עוד אין אירועים שעברו</h2>
         <p>
-          אחרי שהוא מסתיים, האירוע עובר לכאן לבד, עם רשימת המשתתפות. אפשר לשכפל אותו
-          לתאריך חדש.
-        </p>
-      </section>
-    );
-  if (tab === "pending")
-    return (
-      <section className="ev-empty">
-        <Check size={26} />
-        <h2>אין בקשות שממתינות לאישור</h2>
-        <p>
-          <button
-            type="button"
-            className="link-button"
-            onClick={() => onChange("upcoming")}
-          >
-            חזרה לאירועים הקרובים
-          </button>
+          אחרי שהוא מסתיים, האירוע עובר לכאן לבד, עם רשימת המשתתפות. אפשר לשכפל
+          אותו לתאריך חדש.
         </p>
       </section>
     );
@@ -406,103 +328,116 @@ function EmptyTab({
 
 export function AdminDashboard({
   events,
+  waiting,
+  origin,
+  now,
   guideCard = true,
 }: {
   events: KoralEvent[];
+  waiting: Waiting[];
+  /** Public address of the site: every link that is sent starts with it. */
+  origin: string;
+  /** The server's clock, so the countdown starts the same on both sides. */
+  now: string;
   guideCard?: boolean;
 }) {
   const [tab, setTab] = useState<Tab>("upcoming");
   const [showGuide, setShowGuide] = useState(guideCard);
   const groups = dashboardGroups(events);
-  const shown = groups[tab];
   const live = groups.upcoming;
+  // The same event the site opens with: the nearest one that takes sign-ups.
+  const next = live.find((e) => e.state === "published") ?? live[0];
+  const shown =
+    tab === "upcoming" ? live.filter((e) => e !== next) : groups[tab];
   const seats = live.reduce((n, e) => n + e.approved, 0);
   const firstTime = events.length === 0;
   const tabs: { key: Tab; label: string; count: number }[] = [
     { key: "upcoming", label: "קרובים", count: live.length },
-    ...(groups.pending.length
-      ? [
-          {
-            key: "pending" as const,
-            label: "ממתינות לאישור",
-            count: live.reduce((n, e) => n + e.pending, 0),
-          },
-        ]
-      : []),
     { key: "draft", label: "טיוטות", count: groups.draft.length },
     { key: "archive", label: "עברו וארכיון", count: groups.archive.length },
   ];
   return (
-    <main id="main" className="admin-main dashboard-main">
-      <div className="dash-head">
-        <h1>
-          האירועים<span className="gold">.</span>
-        </h1>
-        {live.length > 0 && (
-          <p>
-            {live.length === 1 ? "אירוע אחד קרוב" : `${live.length} אירועים קרובים`}
-            {seats > 0 &&
-              (seats === 1
-                ? ", מקום אחד כבר תפוס"
-                : `, ${seats} מקומות כבר תפוסים`)}
-          </p>
-        )}
-        {!firstTime && (
-          <Link
-            className="button gold-button"
-            href="/admin/events/new"
-            data-tour="create-event"
-          >
-            <Plus size={20} /> יצירת אירוע
-          </Link>
+    <main id="main">
+      <Sky>
+        <div className="dash-head">
+          <h1>
+            <Greeting />
+          </h1>
+          {live.length > 0 && (
+            <p>
+              {live.length === 1
+                ? "אירוע אחד קרוב"
+                : `${live.length} אירועים קרובים`}
+              {seats > 0 &&
+                (seats === 1
+                  ? ", מקום אחד כבר תפוס"
+                  : `, ${seats} מקומות כבר תפוסים`)}
+            </p>
+          )}
+          {!firstTime && (
+            <Link
+              className="button gold-button"
+              href="/admin/events/new"
+              data-tour="create-event"
+            >
+              <Plus size={20} /> יצירת אירוע
+            </Link>
+          )}
+        </div>
+      </Sky>
+      <div className="admin-main dashboard-main">
+        {firstTime ? (
+          <FirstEvening />
+        ) : (
+          <>
+            <div className={`today ${next ? "" : "is-single"}`}>
+              {next && <NextUp event={next} origin={origin} now={now} />}
+              <Inbox events={live} waiting={waiting} origin={origin} />
+            </div>
+            {showGuide && (
+              <GuideFilm
+                onHide={() => {
+                  document.cookie = `${guideCardCookie}=off; path=/; max-age=31536000; samesite=lax`;
+                  setShowGuide(false);
+                }}
+              />
+            )}
+            <Tabs items={tabs} value={tab} onChange={setTab} />
+            {!shown.length && tab === "upcoming" && next ? (
+              <section className="ev-empty">
+                <CalendarHeart size={26} />
+                <h2>זה האירוע היחיד כרגע</h2>
+                <p>כשתפרסמי עוד אירוע, הוא יופיע כאן ובאתר.</p>
+              </section>
+            ) : !shown.length ? (
+              <EmptyTab
+                tab={tab}
+                past={groups.archive.length}
+                onChange={setTab}
+              />
+            ) : tab === "archive" ? (
+              <ul className="past-list" key={tab}>
+                {/* Latest first: the last evening is the one she looks for. */}
+                {[...shown].reverse().map((e, i) => (
+                  <PastRow key={e.id} event={e} first={i === 0} />
+                ))}
+              </ul>
+            ) : (
+              <div className="ev-grid" key={tab}>
+                {shown.map((e, i) => (
+                  <EveningCard
+                    key={e.id}
+                    event={e}
+                    first={false}
+                    portrait={i === 0 && shown.length % 3 === 2}
+                    href={`/admin/events/${e.id}`}
+                  />
+                ))}
+              </div>
+            )}
+          </>
         )}
       </div>
-      {firstTime ? (
-        <FirstEvening />
-      ) : (
-        <>
-          <PendingBar
-            events={groups.pending}
-            open={tab === "pending"}
-            onToggle={() => setTab(tab === "pending" ? "upcoming" : "pending")}
-          />
-          {showGuide && (
-            <GuideFilm
-              onHide={() => {
-                document.cookie = `${guideCardCookie}=off; path=/; max-age=31536000; samesite=lax`;
-                setShowGuide(false);
-              }}
-            />
-          )}
-          <Tabs items={tabs} value={tab} onChange={setTab} />
-          {!shown.length ? (
-            <EmptyTab
-              tab={tab}
-              past={groups.archive.length}
-              onChange={setTab}
-            />
-          ) : tab === "archive" ? (
-            <ul className="past-list" key={tab}>
-              {/* Latest first: the last evening is the one she looks for. */}
-              {[...shown].reverse().map((e, i) => (
-                <PastRow key={e.id} event={e} first={i === 0} />
-              ))}
-            </ul>
-          ) : (
-            <div className="ev-grid" key={tab}>
-              {shown.map((e, i) => (
-                <EveningCard
-                  key={e.id}
-                  event={e}
-                  first={i === 0}
-                  portrait={i === 0 && shown.length % 3 === 2}
-                  href={`/admin/events/${e.id}${tab === "pending" ? "?status=pending" : ""}`}
-                />
-              ))}
-            </div>
-          )}
-        </>
-      )}
     </main>
   );
 }
