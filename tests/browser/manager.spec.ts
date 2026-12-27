@@ -136,7 +136,7 @@ test("a slow answer never redraws rows as they were before a newer tap", async (
   });
 });
 
-test("the guide is on the main screen, opens, and stays closed once closed", async ({
+test("the guide film plays right on the main screen and can be hidden", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -144,16 +144,21 @@ test("the guide is on the main screen, opens, and stays closed once closed", asy
   await page.getByLabel("הסיסמה שלך").fill(process.env.ADMIN_PASSWORD!);
   await page.getByRole("button", { name: "כניסה לניהול" }).click();
   await expect(page).toHaveURL(/\/admin$/);
-  await page.getByRole("link", { name: /המדריך שלך/ }).click();
-  await expect(page).toHaveURL(/\/admin\/guide$/);
-  await expect(page.locator("video")).toBeVisible();
-  await page.goto("/admin");
-  await page.getByRole("button", { name: /הסתרת המדריך/ }).click();
-  await expect(page.locator(".guide-card")).toHaveCount(0);
+  await page.getByRole("button", { name: /לצפייה בסרטון/ }).click();
+  const film = page.locator(".film video");
+  await expect
+    .poll(() => film.evaluate((v: HTMLVideoElement) => v.currentTime))
+    .toBeGreaterThan(0.3);
+  await expect(page).toHaveURL(/\/admin$/);
+  await page.getByRole("button", { name: /רשימת המשתתפות/ }).click();
+  await expect
+    .poll(() => film.evaluate((v: HTMLVideoElement) => v.currentTime))
+    .toBeGreaterThan(100);
+  await page.getByRole("button", { name: "סגירת הסרטון" }).click();
+  expect(await film.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
+  await page.getByRole("button", { name: /הסתרת הסרטון/ }).click();
+  await expect(page.locator(".film")).toHaveCount(0);
   await page.reload();
   await expect(page.locator(".dash-head")).toBeVisible();
-  await expect(page.locator(".guide-card")).toHaveCount(0);
-  await expect(
-    page.getByRole("link", { name: "מדריך", exact: true }),
-  ).toBeVisible();
+  await expect(page.locator(".film")).toHaveCount(0);
 });

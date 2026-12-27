@@ -2091,97 +2091,215 @@
   fill: var(--gold-2);
 }
 
-/* ---------- The guide card on the main screen ---------- */
-.admin-app .guide-card {
+/* ---------- The guide film on the main screen ---------- */
+.admin-app .film {
   position: relative;
-  margin-bottom: 32px;
-}
-.admin-app .guide-card > a {
-  position: relative;
-  isolation: isolate;
   overflow: hidden;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  min-height: 104px;
-  padding: 16px 20px;
-  border-radius: 20px;
+  margin-bottom: 32px;
+  border-radius: 22px;
   background: #1a1120;
   color: #f8f1e6;
 }
-.admin-app .guide-card img {
-  position: absolute;
-  z-index: -1;
-  inset-block: 0;
-  inset-inline-end: 0;
-  width: min(62%, 420px);
+.admin-app .film-screen {
+  position: relative;
+  height: 232px;
+}
+.admin-app .film video {
+  display: block;
+  width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 40%;
-  -webkit-mask-image: linear-gradient(to left, transparent, #000 60%);
-  mask-image: linear-gradient(to left, transparent, #000 60%);
-  opacity: 0.8;
+  object-position: center 27%;
 }
-.admin-app .guide-card-play {
+.admin-app .film-play {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  width: 100%;
+  padding: 24px 28px;
+  border: 0;
+  background: linear-gradient(
+    to left,
+    #1a1120f2 8%,
+    #1a1120b8 34%,
+    #1a112026 72%
+  );
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.admin-app .film-play-icon {
   display: grid;
   place-items: center;
-  width: 52px;
-  height: 52px;
+  width: 72px;
+  height: 72px;
   flex-shrink: 0;
   border-radius: 50%;
   background: var(--rose);
   color: #fff;
-  box-shadow: 0 10px 26px -8px #000000b3;
+  box-shadow: 0 14px 34px -8px #000000b3;
   transition: transform 0.3s var(--ease-out);
 }
-.admin-app .guide-card-play svg {
-  transform: translateX(1px);
+.admin-app .film-play-icon svg {
+  transform: translateX(2px);
 }
-.admin-app .guide-card-text {
+.admin-app .film-text {
   display: grid;
-  gap: 2px;
+  gap: 4px;
 }
-.admin-app .guide-card-text b {
+.admin-app .film-text b {
   font-family: var(--display);
-  font-size: 23px;
+  font-size: 32px;
   font-weight: 700;
-  line-height: 1.2;
+  line-height: 1.1;
 }
-.admin-app .guide-card-text small {
-  font-size: 14px;
-  line-height: 1.4;
-  color: #ecd9c4;
-  text-shadow: 0 1px 6px #1a1120;
+.admin-app .film-text small {
+  font-size: 16px;
+  color: #f0dfca;
 }
-.admin-app .guide-card > button {
+.admin-app .film-close {
   position: absolute;
-  top: 0;
-  inset-inline-end: 0;
+  top: 6px;
+  inset-inline-end: 6px;
+  z-index: 2;
   display: grid;
   place-items: center;
   width: 44px;
   height: 44px;
   border: 0;
-  background: transparent;
+  border-radius: 50%;
+  background: #1a112099;
   color: #fff;
-  filter: drop-shadow(0 1px 3px #000000cc);
   cursor: pointer;
 }
 @media (hover: hover) and (pointer: fine) {
-  .admin-app .guide-card > a:hover .guide-card-play {
-    transform: scale(1.07);
+  .admin-app .film-play:hover .film-play-icon {
+    transform: scale(1.06);
   }
 }
+.admin-app .film.is-open {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 40px;
+  padding: 28px;
+}
+.admin-app .film.is-open .film-screen {
+  height: min(74svh, 720px);
+  aspect-ratio: 9 / 16;
+  overflow: hidden;
+  border-radius: 18px;
+}
+.admin-app .film.is-open video {
+  object-fit: contain;
+}
+.admin-app .film-side {
+  align-self: center;
+  max-width: 420px;
+}
+.admin-app .film-side h2 {
+  margin: 0 0 12px;
+  font-family: var(--display);
+  font-size: 28px;
+  font-weight: 700;
+}
+.admin-app .film-chapters {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.admin-app .film-chapters button {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 16px;
+  text-align: start;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.admin-app .film-chapters button span {
+  width: 20px;
+  font-family: var(--display);
+  font-size: 20px;
+  text-align: center;
+  color: var(--gold-2);
+}
+.admin-app .film-chapters button:hover,
+.admin-app .film-chapters button[aria-current] {
+  background: #ffffff14;
+}
+.admin-app .film-chapters button[aria-current] {
+  font-weight: 700;
+}
+.admin-app .film-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin: 8px 12px 0;
+  font-weight: 600;
+  color: var(--gold-2);
+}
+.admin-app .film button:focus-visible,
+.admin-app .film a:focus-visible {
+  outline-color: var(--gold-2);
+  outline-offset: -3px;
+}
 @media (max-width: 700px) {
-  .admin-app .guide-card {
+  .admin-app .film {
     margin-bottom: 24px;
   }
-  .admin-app .guide-card img {
-    width: 42%;
+  .admin-app .film-screen {
+    height: 208px;
   }
-  .admin-app .guide-card > a {
-    min-height: 96px;
-    padding: 14px 16px;
-    gap: 14px;
+  .admin-app .film-play {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-end;
+    gap: 12px;
+    padding: 18px;
+    background: linear-gradient(
+      to top,
+      #1a1120f2,
+      #1a112099 45%,
+      #1a112026 80%
+    );
+  }
+  .admin-app .film-play-icon {
+    width: 60px;
+    height: 60px;
+  }
+  .admin-app .film-text b {
+    font-size: 26px;
+  }
+  .admin-app .film-text small {
+    font-size: 15px;
+  }
+  .admin-app .film.is-open {
+    display: block;
+    padding: 0;
+  }
+  .admin-app .film.is-open .film-screen {
+    width: 100%;
+    height: auto;
+    max-height: 82svh;
+    border-radius: 0;
+  }
+  .admin-app .film-side {
+    max-width: none;
+    padding: 20px 8px 12px;
+  }
+  .admin-app .film-side h2 {
+    margin-inline: 12px;
+    font-size: 24px;
   }
 }
