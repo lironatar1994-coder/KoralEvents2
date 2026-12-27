@@ -1,15 +1,9 @@
 import { appPath } from "@/lib/paths";
 import Link from "next/link";
-import { ArrowDown, ArrowUpLeft, Clock3, MapPin, Sparkles } from "lucide-react";
+import { ArrowDown, Sparkles } from "lucide-react";
 import { Brand } from "./Brand";
 import { HeaderScroll } from "./HeaderScroll";
-import {
-  KoralEvent,
-  dateLabel,
-  timeLabel,
-  priceLabel,
-  weekdayLabel,
-} from "@/lib/types";
+import { KoralEvent, priceLabel } from "@/lib/types";
 
 /* Day and month, pulled apart for the calendar leaf. */
 export function dateParts(value: string) {
@@ -82,7 +76,6 @@ export function Price({ price }: { price: number }) {
   );
 }
 
-/* With no evening on the calendar the header leads to the kinds of evenings. */
 export function Header({ register = false }: { register?: boolean }) {
   return (
     <header className="k-header">
@@ -90,7 +83,8 @@ export function Header({ register = false }: { register?: boolean }) {
       <div className="k-wrap k-header-row">
         <Brand />
         <nav className="k-nav" aria-label="ניווט ראשי">
-          <Link href="/#events">האירוע הבא</Link>
+          <Link href="/#events">אירועים קרובים</Link>
+          <Link href="/#past">אירועים שעברו</Link>
           <Link href="/#about">מי אנחנו</Link>
         </nav>
         {register && (
@@ -113,7 +107,8 @@ export function Footer() {
             <p className="k-footer-tag">״אישה לאישה מלכה״</p>
           </div>
           <nav className="k-footer-links" aria-label="קישורים בתחתית העמוד">
-            <Link href="/#events">האירוע הבא</Link>
+            <Link href="/#events">אירועים קרובים</Link>
+            <Link href="/#past">אירועים שעברו</Link>
             <Link href="/#about">מי אנחנו</Link>
             <Link href="/admin">כניסת מנהלת</Link>
           </nav>
@@ -173,63 +168,5 @@ export function EventImage({
       <Sparkles size={42} />
       <span>KORAL EVENTS</span>
     </div>
-  );
-}
-
-/* A whole flyer rarely fits a card, so its own colours fill the sides. */
-function CardMedia({
-  event,
-  children,
-}: {
-  event: KoralEvent;
-  children: React.ReactNode;
-}) {
-  const flyer = event.image && event.image_mode === "contain";
-  return (
-    <div
-      className={`k-card-media ${flyer ? "is-flyer" : ""}`}
-      style={
-        flyer
-          ? ({
-              "--flyer": `url("${appPath(event.image)}")`,
-            } as React.CSSProperties)
-          : undefined
-      }
-    >
-      {children}
-    </div>
-  );
-}
-
-function StateTag({ event }: { event: KoralEvent }) {
-  const full = event.capacity !== null && event.approved >= event.capacity;
-  if (!full && event.state !== "closed") return null;
-  return (
-    <span className="k-tag warn">
-      {event.state === "closed" ? "ההרשמה נסגרה" : "מלא · רשימת המתנה"}
-    </span>
-  );
-}
-
-/* Another event, in one quiet line: the next one keeps the stage. */
-export function EventRow({ event }: { event: KoralEvent }) {
-  return (
-    <Link href={`/events/${event.id}`} className="event-card k-row">
-      <DateLeaf value={event.starts_at} />
-      <span className="k-row-text">
-        <b>{event.title}</b>
-        <span>
-          {weekdayLabel(event.starts_at)}, {timeLabel(event.starts_at)} ·{" "}
-          {event.location}
-        </span>
-      </span>
-      <span className="k-row-end">
-        <StateTag event={event} />
-        <Price price={event.price} />
-        <span className="k-arrow" aria-hidden="true">
-          <ArrowUpLeft size={20} />
-        </span>
-      </span>
-    </Link>
   );
 }

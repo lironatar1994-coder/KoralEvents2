@@ -77,6 +77,14 @@ export async function getEvents(admin = false) {
   );
   return rows.map(clean);
 }
+/* What already took place and was not taken off the site (archived). */
+export async function getPastEvents(limit = 12) {
+  const { rows } = await query<KoralEvent>(
+    `${select} WHERE e.state IN ('published','closed') AND e.image<>'' AND e.starts_at<=strftime('%Y-%m-%dT%H:%M:%fZ','now') ORDER BY e.starts_at DESC LIMIT $1`,
+    [limit],
+  );
+  return rows.map(clean);
+}
 export async function getEvent(id: string, admin = false) {
   const { rows } = await query<KoralEvent>(
     `${select} WHERE e.id=$1 ${admin ? "" : "AND e.state IN ('published','closed')"}`,

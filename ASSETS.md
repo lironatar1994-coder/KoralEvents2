@@ -69,3 +69,7 @@ Heebo, Frank Ruhl Libre (Hebrew display serif) and Cormorant Garamond (Latin wor
 
 - `public/guide/poster.jpg`: חיתוך של `hero-signature-portrait.webp`.
 - `public/guide/guide.mp4`: סרטון ההדרכה למנהלת. צולם מהאפליקציה עצמה עם אירועים, שמות וטלפונים בדויים. הקריינות: הקול הרב-לשוני en-US-AvaMultilingualNeural (Microsoft Edge), בלשון נקבה. כל שורה נבדקה בהאזנה של Codex. המוזיקה סונתזה במיוחד ואין עליה זכויות.
+
+## Purim party picture (2026-12-27)
+
+`public/demo/purim-party.webp`: made with Codex image_generation, with `public/brand/hero-signature-landscape.webp` as the style reference. Prompt: a warm women-only Purim party in an old stone hall in Jerusalem, five made-up adult women in gentle, modest costumes (queen, flower wreath, starred cape, feather mask, headscarf), hamantaschen, gift baskets and noisemakers on the table; high necklines, long sleeves; no text, logos, men or children. A fictional scene, not a real gathering.

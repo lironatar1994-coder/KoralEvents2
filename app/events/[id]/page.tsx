@@ -14,7 +14,6 @@ import {
   Header,
   Footer,
   EventImage,
-  EventRow,
   SeatsTag,
   countdownLabel,
 } from "@/components/Public";
@@ -26,6 +25,7 @@ import {
   weekdayLabel,
 } from "@/lib/types";
 import { jsonLd, siteUrl } from "@/lib/site";
+import { EventPosters } from "@/components/EventGallery";
 import { RegistrationForm } from "@/components/RegistrationForm";
 import { ScrollReveal } from "@/components/ScrollReveal";
 import { ShareEvent } from "@/components/ShareEvent";
@@ -77,6 +77,7 @@ export default async function EventPage({
   const upcoming = await getEvents();
   const others = upcoming.filter((x) => x.id !== e.id).slice(0, 3);
   const open = e.state === "published" && new Date(e.starts_at) > new Date();
+  const past = new Date(e.starts_at) <= new Date();
   const full = e.capacity !== null && e.approved >= e.capacity;
   const flyer = e.image_mode === "contain";
   const left =
@@ -115,6 +116,7 @@ export default async function EventPage({
           <div className="k-wrap k-poster-title">
             <p className="k-poster-tags">
               <span className="k-tag">{e.category}</span>
+              {past && <span className="k-tag gold">אירוע שעבר</span>}
               {open && (
                 <span className="k-tag gold">
                   {countdownLabel(e.starts_at)}
@@ -158,43 +160,49 @@ export default async function EventPage({
                   )}
                 </div>
               </li>
-              <li>
-                <Ticket size={20} />
-                <div>
-                  <small>עלות</small>
-                  <strong>{priceLabel(e.price)}</strong>
-                  {e.price > 0 && <span>התשלום מול המנהלת, לא באתר</span>}
-                </div>
-              </li>
-              <li>
-                <Users size={20} />
-                <div>
-                  <small>מקומות</small>
-                  <strong>
-                    {left === null
-                      ? "ללא הגבלה"
-                      : left === 0
-                        ? "מלא"
-                        : left === 1
-                          ? "נשאר מקום אחרון"
-                          : `נשארו ${left} מקומות`}
-                  </strong>
-                  {left === 0 && <span>אפשר להצטרף לרשימת ההמתנה</span>}
-                </div>
-              </li>
+              {!past && (
+                <>
+                  <li>
+                    <Ticket size={20} />
+                    <div>
+                      <small>עלות</small>
+                      <strong>{priceLabel(e.price)}</strong>
+                      {e.price > 0 && <span>התשלום מול המנהלת, לא באתר</span>}
+                    </div>
+                  </li>
+                  <li>
+                    <Users size={20} />
+                    <div>
+                      <small>מקומות</small>
+                      <strong>
+                        {left === null
+                          ? "ללא הגבלה"
+                          : left === 0
+                            ? "מלא"
+                            : left === 1
+                              ? "נשאר מקום אחרון"
+                              : `נשארו ${left} מקומות`}
+                      </strong>
+                      {left === 0 && <span>אפשר להצטרף לרשימת ההמתנה</span>}
+                    </div>
+                  </li>
+                </>
+              )}
             </ul>
             {e.description && (
               <p className="k-detail-desc" data-reveal>
                 {e.description}
               </p>
             )}
-            <div className="k-share-row" data-reveal>
-              <ShareEvent
-                title={e.title}
-                when={`${dateLabel(e.starts_at, { weekday: "long" })} ב-${timeLabel(e.starts_at)}`}
-              />
-              <span>רוצה לבוא עם מישהי? שלחי לה קודם.</span>
-            </div>
+            {!past && (
+              <div className="k-share-row" data-reveal>
+                <ShareEvent
+                  title={e.title}
+                  when={`${dateLabel(e.starts_at, { weekday: "long" })} ב-${timeLabel(e.starts_at)}`}
+                />
+                <span>רוצה לבוא עם מישהי? שלחי לה קודם.</span>
+              </div>
+            )}
           </article>
           <aside className="k-detail-side">
             <RegistrationForm event={e} open={open} full={full} />
@@ -202,14 +210,12 @@ export default async function EventPage({
         </div>
 
         {others.length > 0 && (
-          <section className="k-related">
-            <div className="k-wrap k-more">
-              <h2>
-                {others.length === 1 ? "ויש עוד אירוע" : "ויש עוד אירועים"}
-              </h2>
-              {others.map((event) => (
-                <EventRow key={event.id} event={event} />
-              ))}
+          <section className="k-coming">
+            <div className="k-wrap">
+              <div className="k-head">
+                <h2>{past ? "האירועים הקרובים" : "עוד אירועים קרובים"}</h2>
+              </div>
+              <EventPosters events={others} />
             </div>
           </section>
         )}

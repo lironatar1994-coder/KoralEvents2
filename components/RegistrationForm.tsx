@@ -119,11 +119,12 @@ export function RegistrationForm({
       setBusy(false);
     }
   }
+  const past = new Date(event.starts_at) <= new Date();
   if (!open)
     return (
       <div className="registration-closed">
         <Heart size={24} />
-        <h3>ההרשמה לאירוע הזה סגורה.</h3>
+        <h3>{past ? "האירוע הזה כבר היה." : "ההרשמה לאירוע הזה סגורה."}</h3>
         <p>ניפגש באירוע הבא.</p>
         {!onHome && (
           <Link className="k-btn k-btn-paper" href="/#events">

@@ -3,7 +3,7 @@ import path from "node:path";
 import sharp from "sharp";
 import { randomUUID } from "node:crypto";
 import { query } from "../lib/db";
-import { demoEvents } from "../lib/demo-events";
+import { demoEvents, pastDemoEvents } from "../lib/demo-events";
 import {
   saveEvent,
   register,
@@ -18,7 +18,17 @@ async function main() {
   // Idempotent per event: only titles that are not in the demo database yet are created.
   const existing = await query<{ title: string }>("SELECT title FROM events");
   const known = new Set(existing.rows.map((r) => r.title));
-  const definitions = demoEvents.filter((d) => !known.has(d.title));
+  const past = new Set(
+    (
+      await query<{ title: string }>(
+        "SELECT title FROM events WHERE starts_at<=strftime('%Y-%m-%dT%H:%M:%fZ','now') AND state='published'",
+      )
+    ).rows.map((r) => r.title),
+  );
+  const definitions = [
+    ...demoEvents.filter((d) => !known.has(d.title)),
+    ...pastDemoEvents.filter((d) => !past.has(d.title)),
+  ];
   if (!definitions.length) {
     console.log("Demo data already exists; no changes made.");
     return;
@@ -33,7 +43,7 @@ async function main() {
       .webp({ quality: 85 })
       .toFile(path.join(uploadDir, filename));
     let image_wide = "";
-    if (def.assetWide) {
+    if ("assetWide" in def && def.assetWide) {
       const wideName = `${randomUUID()}.webp`;
       await sharp(fs.readFileSync(def.assetWide))
         .resize({ width: 2000, withoutEnlargement: true })
@@ -52,6 +62,7 @@ async function main() {
       starts_at: date.toISOString(),
       state: "published",
     });
+    if (def.days < 0) continue; // already took place: nobody to sign up
     const people = ["נועה", "מאיה", "דנה", "שירה", "יעל"];
     for (let i = 0; i < people.length; i++) {
       await register(id, { name: people[i], phone: `050000000${i}` }, true);

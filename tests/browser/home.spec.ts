@@ -1,0 +1,28 @@
+import { test, expect } from "@playwright/test";
+
+/* Needs the demo data (npm run seed:demo): coming events and past ones. */
+test("home shows the coming events and the past ones; a past event takes no sign-ups", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect(page.locator("#registration input[name=name]")).toBeVisible();
+  const next = await page.locator(".k-next-photo").getAttribute("href");
+  const posters = await page
+    .locator(".k-post")
+    .evaluateAll((all) => all.map((a) => a.getAttribute("href")));
+  const past = await page
+    .locator("#past .k-past")
+    .evaluateAll((all) => all.map((a) => a.getAttribute("href")));
+  expect(posters.length).toBeGreaterThan(0);
+  expect(past.length).toBeGreaterThan(0);
+  // Every event appears once: as the next one, a poster, or a past picture.
+  const all = [next, ...posters, ...past];
+  expect(new Set(all).size).toBe(all.length);
+
+  await page.locator("#past .k-past").first().click();
+  await expect(page).toHaveURL(new RegExp(past[0]!));
+  await expect(
+    page.getByRole("heading", { name: "האירוע הזה כבר היה." }),
+  ).toBeVisible();
+  await expect(page.locator("input[name=phone]")).toHaveCount(0);
+});
