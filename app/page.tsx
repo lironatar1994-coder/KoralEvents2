@@ -1,7 +1,9 @@
+import type { Metadata } from "next";
 import { ArrowDown, ArrowUpLeft, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { getEvents } from "@/lib/events";
 import { dateLabel, timeLabel } from "@/lib/types";
+import { SITE_NAME, jsonLd, siteUrl } from "@/lib/site";
 import {
   Header,
   Footer,
@@ -14,6 +16,29 @@ import { HeroSlides } from "@/components/HeroSlides";
 import { ScrollReveal } from "@/components/ScrollReveal";
 
 export const dynamic = "force-dynamic";
+export function generateMetadata(): Metadata {
+  return {
+    robots: { index: true, follow: true },
+    alternates: { canonical: siteUrl() },
+    openGraph: {
+      type: "website",
+      locale: "he_IL",
+      siteName: SITE_NAME,
+      title: "״אישה לאישה מלכה״ | ערבי נשים לזיכוי הרבות",
+      description:
+        "שיעורי תורה, הפרשת חלה, לילות בכותל וערבי העצמה לנשים. הכירו את האירועים הקרובים ואת תהליך ההרשמה.",
+      url: siteUrl(),
+      images: [
+        {
+          url: "https://lawebs.co.il/images/portfolio-shares-20261008/koral.png",
+          width: 1254,
+          height: 1254,
+          alt: "אישה לאישה מלכה — ערבי נשים",
+        },
+      ],
+    },
+  };
+}
 
 const ribbon = [
   "ערבי נשים",
@@ -44,8 +69,33 @@ export default async function Home() {
   const events = await getEvents();
   const [featured, ...rest] = events;
   const openCount = events.filter((e) => e.state === "published").length;
+  const structured = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": `${siteUrl()}#website`,
+        url: siteUrl(),
+        name: SITE_NAME,
+        inLanguage: "he-IL",
+      },
+      {
+        "@type": "WebPage",
+        "@id": `${siteUrl()}#page`,
+        url: siteUrl(),
+        name: "אישה לאישה מלכה — ערבי נשים לזיכוי הרבות",
+        description: "שיעורי תורה, הפרשת חלה, לילות בכותל וערבי העצמה לנשים.",
+        inLanguage: "he-IL",
+        isPartOf: { "@id": `${siteUrl()}#website` },
+      },
+    ],
+  };
   return (
     <div className="public-site">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLd(structured) }}
+      />
       <Header />
       <main id="main">
         <section className="k-hero">

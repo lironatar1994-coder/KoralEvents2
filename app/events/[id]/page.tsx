@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
@@ -19,27 +20,45 @@ import {
   Price,
   SeatsTag,
 } from "@/components/Public";
-import { dateLabel, timeLabel, priceLabel } from "@/lib/types";
+import { KoralEvent, dateLabel, timeLabel, priceLabel } from "@/lib/types";
+import { jsonLd, siteUrl } from "@/lib/site";
 import { RegistrationForm } from "@/components/RegistrationForm";
 import { ScrollReveal } from "@/components/ScrollReveal";
 import { ShareEvent } from "@/components/ShareEvent";
 export const dynamic = "force-dynamic";
+/* A search result needs a full sentence or two; a short subtitle gets the rest. */
+function seoDescription(e: KoralEvent) {
+  const text = [e.title, e.subtitle, e.description.replace(/<[^>]+>/g, " ")]
+    .filter(Boolean)
+    .join(". ")
+    .replace(/\s+/g, " ")
+    .trim();
+  return (
+    text.length >= 60
+      ? text
+      : `${text}. פרטי הערב, תאריך, מיקום ומידע להרשמה באתר אישה לאישה מלכה.`
+  ).slice(0, 180);
+}
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ id: string }>;
-}) {
+}): Promise<Metadata> {
   const e = await getEvent((await params).id);
+  const url = e ? siteUrl(`/events/${encodeURIComponent(e.id)}`) : undefined;
   return {
     title: e?.title || "הערב הזה לא נמצא",
-    description: e?.subtitle || e?.description.slice(0, 160),
+    robots: { index: !!e, follow: !!e },
+    alternates: url ? { canonical: url } : undefined,
+    description: e ? seoDescription(e) : undefined,
     openGraph: e
       ? {
           type: "article",
+          url,
           locale: "he_IL",
           siteName: "״אישה לאישה מלכה״",
           title: e.title,
-          description: e.subtitle || e.description.slice(0, 160),
+          description: seoDescription(e),
         }
       : undefined,
   };
@@ -57,8 +76,23 @@ export default async function EventPage({
   const flyer = e.image_mode === "contain";
   const left =
     e.capacity !== null ? Math.max(0, e.capacity - e.approved) : null;
+  const url = siteUrl(`/events/${encodeURIComponent(e.id)}`);
+  const structured = {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "@id": `${url}#page`,
+    url,
+    name: e.title,
+    description: seoDescription(e),
+    inLanguage: "he-IL",
+    isPartOf: { "@id": `${siteUrl()}#website` },
+  };
   return (
     <div className="public-site public-event">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLd(structured) }}
+      />
       <Header />
       <main id="main">
         <section className={`k-poster ${flyer ? "is-flyer" : ""}`}>
