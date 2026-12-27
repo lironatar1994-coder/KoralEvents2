@@ -27,4 +27,10 @@ test("home shows the coming events and the past ones; a past event takes no sign
     page.getByRole("heading", { name: "האירוע הזה כבר היה." }),
   ).toBeVisible();
   await expect(page.locator("input[name=phone]")).toHaveCount(0);
+
+  // On a wide screen the picture stands in a frame, below the menu.
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const frame = (await page.locator(".detail-visual").boundingBox())!;
+  expect(frame.width).toBeLessThan(1400);
+  expect(frame.y).toBeGreaterThan(60);
 });

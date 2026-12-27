@@ -85,3 +85,4 @@ Made with Codex image_generation. All people and events are made up. Shared look
 - `public/demo/torah-circle.webp`: a rabbanit and six women around a table.
 - `public/demo/challah-evening.webp`: five women braid challah in an arched hall.
 - `public/demo/empowerment-evening.webp`: a speaker in burgundy and women around her.
+- `public/demo/past-*.webp` (a square crop for the string of prints) and `past-*-wide.webp`, for events that already were: women with prayer books at the Western Wall by lantern light (same reference), a circle dance in Purim costumes, a rabbanit laughing with four women on a sofa, four women holding challahs in a courtyard, two women embracing at the end of an empowerment evening.
