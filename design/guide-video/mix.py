@@ -8,7 +8,7 @@ def load(p):
     r=subprocess.run([FF,"-loglevel","error","-i",p,"-af",WARM,"-f","f32le","-ac","1","-ar",str(SR),"-"],capture_output=True,check=True).stdout; return np.frombuffer(r,dtype="<f4").astype(float)
 vo=np.zeros(N)
 for l in TL["lines"]:
-    x=load(f"ref/{l['id']}.mp3"); x=x*(.13/np.sqrt(np.mean(x[np.abs(x)>.01]**2))); i=int(l["t"]*SR); j=min(N,i+len(x)); vo[i:j]+=x[:j-i]
+    x=load(f"vo/{l['id']}.wav"); x=x*(.13/np.sqrt(np.mean(x[np.abs(x)>.01]**2))); i=int(l["t"]*SR); j=min(N,i+len(x)); vo[i:j]+=x[:j-i]
 vo*=.13/np.sqrt(np.mean(vo[np.abs(vo)>.01]**2))
 fx=np.zeros(N)
 import glob

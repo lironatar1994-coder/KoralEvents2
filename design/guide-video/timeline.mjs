@@ -7,8 +7,8 @@ let t = 0.7; const out = { lines: [], cards: [], chapters: [], scenes: [], subs:
 for (const s of S) {
   const start = t - (n || s.chapter ? 0 : 0.7); if (s.chapter) { n++; out.cards.push({ t, d: CARD, n: String(n), name: s.chapter }); t += LEAD; }
   for (const l of s.lines) {
-    const j = JSON.parse(fs.readFileSync(`ref/${l.id}.json`, "utf8"));
-    const dur = +execFileSync(FP, ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", `ref/${l.id}.mp3`]).toString();
+    const j = JSON.parse(fs.readFileSync(`vo/${l.id}.json`, "utf8"));
+    const dur = +execFileSync(FP, ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", `vo/${l.id}.wav`]).toString();
     const toks = l.say.split(/\s+/), W = j.words; const end = W.at(-1).t + W.at(-1).d;
     // align spoken words with the written tokens (the voice drops punctuation and may split QR etc.)
     const clean = (x) => x.replace(/[^\u05d0-\u05eaA-Za-z0-9]/g, ""); let k = 0;

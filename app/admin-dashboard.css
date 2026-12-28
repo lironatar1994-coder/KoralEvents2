@@ -511,6 +511,12 @@
   line-height: 1.45;
   color: var(--ink-soft);
 }
+.admin-app .inbox li small i {
+  font-style: normal;
+}
+.admin-app .inbox li small bdi {
+  white-space: nowrap;
+}
 .admin-app .inbox li em {
   display: block;
   margin-top: 4px;
@@ -635,6 +641,14 @@
   }
   .admin-app .inbox li {
     gap: 10px;
+  }
+  /* On a phone the number gets its own line instead of breaking in two. */
+  .admin-app .inbox li small i {
+    display: none;
+  }
+  .admin-app .inbox li small bdi {
+    display: block;
+    text-align: right;
   }
   .admin-app .inbox li button,
   .admin-app .inbox-send {

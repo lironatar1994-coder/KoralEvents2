@@ -43,7 +43,7 @@ async function render(T){
  // phone frame
  const F=M.frames,i=last(F,T);
  if(i>=0){const f=F[i],a=await im(f.img);$('#a').src=a.src;await $('#a').decode().catch(()=>{});const d=T-f.t;if(f.fade&&d<f.fade&&i>0){const p=await im(F[i-1].img);$('#b').src=p.src;await $('#b').decode().catch(()=>{});$('#b').style.cssText=`opacity:${1-eio(d/f.fade)}`}else $('#b').style.opacity=0;
-  $('#phone').style.setProperty('--bar',f.bar||'#f7f1e8');$('#phone').style.setProperty('--barc',f.barc||'#23161f')}
+  $('#phone').style.setProperty('--bar',f.bar||'#f7f1e8');$('#bar span').textContent=f.clock||'20:45';$('#phone').style.setProperty('--barc',f.barc||'#23161f')}
  const Z=M.zooms,zi=last(Z,T),z1=zi>=0?Z[zi]:{s:1,x:0,y:0,d:1,t:0},z0=zi>0?Z[zi-1]:{s:1,x:0,y:0};const p=eio((T-z1.t)/(z1.d||.7)),mx=(a,b)=>a+(b-a)*p,s=mx(z0.s,z1.s),x=mx(z0.x,z1.x),y=mx(z0.y,z1.y);$('#zoom').style.transform=`translate(${-x*s}px,${-y*s}px) scale(${s})`;
  $('#taps').innerHTML=M.taps.filter(k=>T>k.t-.42&&T<k.t+.42).map(k=>{const d=T-k.t,app=eo((d+.42)/.3),sc=d<0?1.35-.35*app-(d>-.1?.18*(d+.1)/.1:0):.82+.9*eo(d/.42),o=d<0?app:1-eo(d/.42);return `<div class="tap" style="left:${k.x}px;top:${k.y}px;opacity:${o};transform:scale(${sc})"></div>`}).join('');
  // subtitles

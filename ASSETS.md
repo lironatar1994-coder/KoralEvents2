@@ -68,7 +68,7 @@ Heebo, Frank Ruhl Libre (Hebrew display serif) and Cormorant Garamond (Latin wor
 ## תמונת המדריך והסרטון
 
 - `public/guide/poster.jpg`: חיתוך של `hero-signature-portrait.webp`.
-- `public/guide/guide.mp4`: סרטון ההדרכה למנהלת. צולם מהאפליקציה עצמה עם אירועים, שמות וטלפונים בדויים. הקריינות: הקול הרב-לשוני en-US-AvaMultilingualNeural (Microsoft Edge), בלשון נקבה. כל שורה נבדקה בהאזנה של Codex. המוזיקה סונתזה במיוחד ואין עליה זכויות.
+- `public/guide/guide.mp4`: סרטון ההדרכה למנהלת. צולם מהאפליקציה עצמה עם אירועים, שמות וטלפונים בדויים. הקריינות: הקול הרב-לשוני en-US-AvaMultilingualNeural (Microsoft Edge), בלשון נקבה. כל שורה נבדקה בהאזנה של Codex. צולם מחדש ב-28.12.2026 על הניהול והאתר החדשים. המוזיקה סונתזה במיוחד ואין עליה זכויות.
 
 ## Purim party picture (2026-12-27)
 

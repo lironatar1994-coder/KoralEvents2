@@ -100,7 +100,9 @@ export function Inbox({
                     {row.guests > 1 && <span>×{row.guests}</span>}
                   </b>
                   <small>
-                    {event.title} · <bdi dir="ltr">{phoneLabel(row.phone)}</bdi>
+                    {event.title}
+                    <i aria-hidden="true"> · </i>
+                    <bdi dir="ltr">{phoneLabel(row.phone)}</bdi>
                   </small>
                   {error && (
                     <em role="alert">

@@ -4,22 +4,25 @@ const u = (p: string) => pathToFileURL(path.resolve(p)).href;
 if (!process.env.DATABASE_PATH?.endsWith("video-demo.sqlite")) throw Error("video db only");
 async function main() {
   const { saveEvent, register, registrations, updateRegistration } = await import(u("lib/events.ts"));
+  const { pastDemoEvents } = await import(u("lib/demo-events.ts"));
   const up = process.env.UPLOAD_DIR!; fs.mkdirSync(up, { recursive: true });
   const pic = async (f: string, w: number) => { const n = `${randomUUID()}.webp`; await sharp(f).resize({ width: w, withoutEnlargement: true }).webp({ quality: 86 }).toFile(path.join(up, n)); return `/api/media/${n}`; };
   const names = ["אביגיל כהן","תמר לוי","רות פרידמן","הדסה שלום","מיכל אזולאי","אסתר ביטון","רחל מזרחי","שרה גולן","נעמי ברק","חנה דיין","יעל שפירא","אפרת כץ","ליאת אוחיון","מוריה פרץ","איילת רוזן","דבורה חדד","עדי ממן","צופיה אברהם","שירה נחום","מרים סבג"];
   const at = (days: number, h: number) => { const d = new Date(Date.now() + days * 86400000); d.setUTCHours(h - 2, 0, 0, 0); return d.toISOString(); };
   const E = [
-    { title: "לילה בכותל, יחד", subtitle: "ירושלים באור אחר. לילה של תפילה וביחד.", category: "לילה בכותל · לנשים בלבד", location: "רחבת הכותל, ירושלים", address: "הכותל המערבי, ירושלים", price: 0, capacity: 40, days: 6, hour: 21, img: "public/demo/women-kotel-night.webp", wide: "public/demo/women-kotel-night.webp", ok: 14, wait: 0, qr: false, description: "נפגשות בשער האשפות, יורדות יחד לכותל, ומסיימות במעגל של תפילה ושירה." },
-    { title: "שיעור עם הרבנית", subtitle: "ערב של תורה, שאלות אמיתיות ולב פתוח.", category: "שיעור תורה · לנשים בלבד", location: "בית משפחת לוי, ירושלים", address: "הדקל 4, ירושלים", price: 0, capacity: null, days: 13, hour: 20, img: "public/demo/event-torah.webp", wide: "public/demo/event-torah-wide.webp", ok: 9, wait: 0, qr: false, description: "שיעור על פרשת השבוע ועל החיים שבתוכה. באות כמו שאתן." },
-    { title: "ערב העצמה נשית", subtitle: "לעצור לרגע, להקשיב לעצמך.", category: "ערב העצמה · לנשים בלבד", location: "אולם הגפן, ירושלים", address: "הגפן 12, ירושלים", price: 60, capacity: 30, days: 20, hour: 20, img: "public/demo/event-empowerment.webp", wide: "public/demo/event-empowerment-wide.webp", ok: 17, wait: 3, qr: true, description: "הרצאה, סדנה קצרה ושיחה פתוחה." },
+    { title: "לילה בכותל, יחד", subtitle: "ירושלים באור אחר. לילה של תפילה וביחד.", category: "לילה בכותל · לנשים בלבד", location: "רחבת הכותל, ירושלים", address: "הכותל המערבי, ירושלים", price: 0, capacity: 40, days: 6, hour: 21, img: "public/demo/kotel-friends.webp", wide: "public/demo/kotel-friends-wide.webp", ok: 24, wait: 0, qr: false, description: "נפגשות בשער האשפות, יורדות יחד לכותל, ומסיימות במעגל של תפילה ושירה." },
+    { title: "שיעור עם הרבנית", subtitle: "ערב של תורה, שאלות אמיתיות ולב פתוח.", category: "שיעור תורה · לנשים בלבד", location: "בית משפחת לוי, ירושלים", address: "הדקל 4, ירושלים", price: 0, capacity: null, days: 13, hour: 20, img: "public/demo/torah-circle.webp", wide: "", ok: 9, wait: 1, qr: false, description: "שיעור על פרשת השבוע ועל החיים שבתוכה. באות כמו שאתן." },
+    { title: "ערב העצמה נשית", subtitle: "לעצור לרגע, להקשיב לעצמך.", category: "ערב העצמה · לנשים בלבד", location: "אולם הגפן, ירושלים", address: "הגפן 12, ירושלים", price: 60, capacity: 30, days: 20, hour: 20, img: "public/demo/empowerment-evening.webp", wide: "", ok: 17, wait: 2, qr: true, description: "הרצאה, סדנה קצרה ושיחה פתוחה." },
   ];
+  let k = 0;
   for (const d of E) {
     const { days, hour, img, wide, ok, wait, qr, ...rest } = d;
-    const id = await saveEvent({ ...rest, image: await pic(img, 1400), image_wide: await pic(wide, 1800), image_mode: "cover", starts_at: at(days, hour), state: "published", qr_enabled: qr });
-    for (let i = 0; i < ok + wait; i++) await register(id, { name: names[i % names.length], phone: `05000000${String(i + 10)}`, guests: i % 6 === 5 ? 2 : 1 }, true);
+    const id = await saveEvent({ ...rest, image: await pic(img, 1800), image_wide: wide ? await pic(wide, 2000) : "", image_mode: "cover", starts_at: at(days, hour), state: "published", qr_enabled: qr });
+    for (let i = 0; i < ok + wait; i++) await register(id, { name: names[(i + k) % names.length], phone: `05000000${String(i + 10)}`, guests: i % 6 === 5 ? 2 : 1 }, true);
     const rows = (await registrations(id)).sort((a: any, b: any) => a.phone.localeCompare(b.phone));
     for (let i = 0; i < ok; i++) await updateRegistration(id, rows[i].id, { ...rows[i], status: "approved", paid: d.price > 0 && i % 3 !== 1 });
-    console.log(d.title, id);
+    k += d === E[0] ? 0 : 0; console.log(d.title, id);
   }
+  for (const d of pastDemoEvents) { const { days, asset, assetWide, ...rest } = d; await saveEvent({ ...rest, image: await pic(asset, 1800), image_wide: await pic(assetWide, 2000), image_mode: "cover", starts_at: at(days, 20), state: "published", qr_enabled: false }); }
 }
 main().catch((e) => { console.error(e); process.exitCode = 1; });
