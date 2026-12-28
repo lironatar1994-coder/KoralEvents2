@@ -734,7 +734,7 @@ export function EventEditor({ event }: { event?: KoralEvent }) {
       </aside>
       {preview && (
         <Modal
-          title="ככה זה ייראה למשתתפות"
+          title="תצוגה מקדימה"
           className="publish-sheet"
           locked={busy}
           onClose={() => setPreview(false)}

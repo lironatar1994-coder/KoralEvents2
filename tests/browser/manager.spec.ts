@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { guideChapters } from "../../lib/guide";
 
 test.beforeAll(() => {
   if (!process.env.DATABASE_PATH?.endsWith("demo.sqlite"))
@@ -150,10 +151,11 @@ test("the guide film plays right on the main screen and can be hidden", async ({
     .poll(() => film.evaluate((v: HTMLVideoElement) => v.currentTime))
     .toBeGreaterThan(0.3);
   await expect(page).toHaveURL(/\/admin$/);
-  await page.getByRole("button", { name: /רשימת המשתתפות/ }).click();
+  const list = guideChapters.find((c) => c.id === "list")!;
+  await page.getByRole("button", { name: list.title }).click();
   await expect
     .poll(() => film.evaluate((v: HTMLVideoElement) => v.currentTime))
-    .toBeGreaterThan(100);
+    .toBeGreaterThan(list.at);
   await page.getByRole("button", { name: "סגירת הסרטון" }).click();
   expect(await film.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
   await page.getByRole("button", { name: /הסתרת הסרטון/ }).click();

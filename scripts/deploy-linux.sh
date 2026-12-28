@@ -14,6 +14,14 @@ chgrp koralevents2 "$root" "$root/releases" "$root/shared"
 chmod 750 "$root" "$root/releases" "$root/shared"
 chown -R koralevents2:koralevents2 "$root/shared/data" "$root/shared/uploads" "$root/backups"
 chmod 700 "$root/shared/data" "$root/shared/uploads" "$root/backups"
+# Other projects build through the server's shared queue. Two builds at once do not fit in its memory
+# and took every site down for some minutes on 2026-12-28, so wait for the other one, half an hour at most.
+for turn in {1..180}; do
+    pgrep -f '/usr/local/sbin/lawebs-deploy' >/dev/null || break
+    [[ "$turn" != 1 ]] || echo 'Waiting for another deployment on this server.'
+    [[ "$turn" != 180 ]] || { echo 'The server is still busy. Try again later.' >&2; exit 1; }
+    sleep 10
+done
 build=$(mktemp -d "$root/build.XXXXXXXX")
 trap 'rm -rf -- "$build"' EXIT
 tar -xzf "$root/incoming/$revision.tar.gz" -C "$build"
