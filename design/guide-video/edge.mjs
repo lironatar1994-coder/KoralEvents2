@@ -1,0 +1,8 @@
+// Where the phone stands in the picture, over the whole film: it must never move. node edge.mjs
+import { chromium, TL } from "./director.mjs"; import { pathToFileURL } from "node:url"; import path from "node:path"; import { createRequire } from "node:module";
+const sharp = createRequire("file:///C:/Users/liron/OneDrive/%D7%A9%D7%95%D7%9C%D7%97%D7%9F%20%D7%94%D7%A2%D7%91%D7%95%D7%93%D7%94/Liron/Work/KoralEvents2/package.json")("sharp");
+const b = await chromium.launch({ executablePath: "C:/Program Files/Google/Chrome/Application/chrome.exe", args: ["--allow-file-access-from-files"] });
+const M = { ...TL, frames: [], taps: [], heroes: [], cards: [], subs: [] }; const ts = []; for (let t = 7; t < TL.end; t += 0.7) ts.push(t); const out = [];
+await Promise.all([0, 1, 2, 3, 4, 5].map(async (w) => { const p = await (await b.newContext({ viewport: { width: 1080, height: 1920 } })).newPage(); await p.goto(pathToFileURL(path.resolve(process.argv[2] || "stage.html")).href); await p.evaluate((m) => init(m), M);
+  for (let i = w; i < ts.length; i += 6) { await p.evaluate((t) => render(t), ts[i]); const { data } = await sharp(await p.screenshot({ clip: { x: 0, y: 1000, width: 1080, height: 1 } })).greyscale().raw().toBuffer({ resolveWithObject: true }); let x = 60; while (x < 600 && data[x] < 150) x++; out.push([ts[i], x, await p.evaluate(() => document.documentElement.scrollWidth)]); } }));
+out.sort((a, b) => a[0] - b[0]); const xs = out.map((o) => o[1]); console.log(process.argv[2] || "stage.html", "samples", out.length, "phone edge from", Math.min(...xs), "to", Math.max(...xs), "| page width up to", Math.max(...out.map((o) => o[2]))); console.log(out.filter((_, i) => i % 6 === 0).map((o) => `${o[0].toFixed(0)}s:${o[1]}`).join(" ")); await b.close();

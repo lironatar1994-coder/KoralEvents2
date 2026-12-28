@@ -21,7 +21,7 @@ for (const s of S) {
     const mineS = out.subs.filter((c) => c.w[0].t >= t - 0.01), lastS = mineS.at(-1), prev = mineS.at(-2); if (prev && lastS.w.length <= 1 && [...prev.w, ...lastS.w].map((x) => x.w).join(" ").length < 62) { prev.w.push(...lastS.w); out.subs.pop(); }
     t += Math.min(dur, end + 0.25) + (l.hold ?? 0) + GAP;
   }
-  t += TAIL - GAP + 0.25; const sc = { id: s.id, start, end: t }; out.scenes.push(sc); if (s.chapter) out.chapters.push({ n, name: s.chapter, start, end: t });
+  t += TAIL - GAP + 0.25; const sc = { id: s.id, chapter: s.chapter, start, end: t }; out.scenes.push(sc); if (s.chapter) out.chapters.push({ n, name: s.chapter, start, end: t });
 }
 out.subs.forEach((c, i) => { const next = out.subs[i + 1]; c.e = Math.min(c.w.at(-1).e + 0.45, next ? next.t : 1e9); });
 out.end = t + 1.2; fs.writeFileSync("timeline.json", JSON.stringify(out)); console.log("total", out.end.toFixed(1), "s;", out.lines.length, "lines;", out.chapters.map((c) => `${c.n}@${c.start.toFixed(0)}`).join(" "));
