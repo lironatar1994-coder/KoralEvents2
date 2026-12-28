@@ -16,8 +16,9 @@ chown -R koralevents2:koralevents2 "$root/shared/data" "$root/shared/uploads" "$
 chmod 700 "$root/shared/data" "$root/shared/uploads" "$root/backups"
 # Other projects build through the server's shared queue. Two builds at once do not fit in its memory
 # and took every site down for some minutes on 2026-12-28, so wait for the other one, half an hour at most.
+# Only the queue itself counts, not a command that merely mentions its name.
 for turn in {1..180}; do
-    pgrep -f '/usr/local/sbin/lawebs-deploy' >/dev/null || break
+    pgrep -f '^python3 /usr/local/sbin/lawebs-deploy ' >/dev/null || break
     [[ "$turn" != 1 ]] || echo 'Waiting for another deployment on this server.'
     [[ "$turn" != 180 ]] || { echo 'The server is still busy. Try again later.' >&2; exit 1; }
     sleep 10
