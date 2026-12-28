@@ -26,15 +26,15 @@ export function generateMetadata(): Metadata {
       type: "website",
       locale: "he_IL",
       siteName: SITE_NAME,
-      title: "״אישה לאישה מלכה״ | ערבי נשים לזיכוי הרבות",
+      title: "👑 אישה לאישה מלכה | קורל סבג",
       description:
-        "שיעורי תורה, הפרשת חלה, לילות בכותל וערבי העצמה לנשים. הכירו את האירועים הקרובים ואת תהליך ההרשמה.",
+        "ערבי נשים, הפרשות חלה, לילות בכותל וחוויות של אמונה והעצמה. הצטרפי לאירוע הקרוב 💗",
       url: siteUrl(),
       images: [
         {
-          url: "https://lawebs.co.il/images/portfolio-shares-20261008/koral.png",
-          width: 1254,
-          height: 1254,
+          url: siteUrl("/brand/koral-share-v1.jpg"),
+          width: 1200,
+          height: 630,
           alt: "אישה לאישה מלכה — ערבי נשים",
         },
       ],
