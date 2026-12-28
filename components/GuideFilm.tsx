@@ -53,7 +53,7 @@ export function GuideFilm({ onHide }: { onHide: () => void }) {
             </span>
             <span className="film-text">
               <b>המדריך שלך</b>
-              <small>לצפייה בסרטון · 3:58 דקות</small>
+              <small>לצפייה בסרטון · 3:04 דקות</small>
             </span>
           </button>
         )}

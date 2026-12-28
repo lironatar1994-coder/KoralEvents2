@@ -15,16 +15,16 @@ export function AdminShell({
   /** The hour when the server drew the page. */
   time: DayTime;
 }) {
-  const day = useClockDayTime(time);
+  const now = useClockDayTime(time);
   const pathname = usePathname();
   const router = useRouter();
   const login = pathname === "/admin/login";
   const guide = pathname.startsWith("/admin/guide");
   return (
-    <DayTimeContext.Provider value={day}>
+    <DayTimeContext.Provider value={now}>
       <div
         className={`admin-app ${login ? "is-login" : ""}`}
-        data-time={day.time}
+        data-time={now}
       >
         <header className="admin-header">
           <Brand small />

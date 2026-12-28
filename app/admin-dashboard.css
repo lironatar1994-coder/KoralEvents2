@@ -148,29 +148,6 @@
   margin: 0 auto;
   padding: 44px 0 170px;
 }
-.admin-app .sky-time {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 48px;
-  margin-top: 22px;
-  padding: 0 20px 0 22px;
-  border: 1px solid var(--edge);
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--card) 82%, transparent);
-  backdrop-filter: blur(12px);
-  color: var(--text);
-  font: 700 17px / 1 var(--font);
-  cursor: pointer;
-}
-.admin-app .sky-time svg {
-  color: var(--rose-ink);
-}
-@media (hover: hover) and (pointer: fine) {
-  .admin-app .sky-time:hover {
-    background: var(--card);
-  }
-}
 @media (max-width: 700px) {
   .admin-app .sky {
     margin-bottom: -120px;
@@ -2728,14 +2705,5 @@
   }
   .admin-app .sky .dash-head p {
     font-size: 17px;
-  }
-  /* In the same row as the button above it. */
-  .admin-app .sky-time {
-    display: flex;
-    width: fit-content;
-    margin: -50px auto 0 0;
-    min-height: 48px;
-    padding: 0 16px;
-    font-size: 16px;
   }
 }

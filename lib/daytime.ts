@@ -4,12 +4,12 @@
  * view (public/brand/day).
  */
 export const dayTimes = [
-  { id: "dawn", from: 5, name: "זריחה", hello: "בוקר אור" },
-  { id: "morning", from: 8, name: "בוקר", hello: "בוקר טוב" },
-  { id: "noon", from: 12, name: "צהריים", hello: "צהריים טובים" },
-  { id: "golden", from: 16, name: "שעת זהב", hello: "אחר צהריים טובים" },
-  { id: "evening", from: 18, name: "ערב", hello: "ערב טוב" },
-  { id: "night", from: 21, name: "לילה", hello: "לילה טוב" },
+  { id: "dawn", from: 5, hello: "בוקר אור" },
+  { id: "morning", from: 8, hello: "בוקר טוב" },
+  { id: "noon", from: 12, hello: "צהריים טובים" },
+  { id: "golden", from: 16, hello: "אחר צהריים טובים" },
+  { id: "evening", from: 18, hello: "ערב טוב" },
+  { id: "night", from: 21, hello: "לילה טוב" },
 ] as const;
 export type DayTime = (typeof dayTimes)[number]["id"];
 
@@ -27,5 +27,3 @@ export function dayTimeAt(date: Date): DayTime {
   return [...dayTimes].reverse().find((t) => hour >= t.from)?.id ?? "night";
 }
 export const dayTimeInfo = (id: DayTime) => dayTimes.find((t) => t.id === id)!;
-export const dayTimeAfter = (id: DayTime): DayTime =>
-  dayTimes[(dayTimes.findIndex((t) => t.id === id) + 1) % dayTimes.length].id;

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { dayTimeAfter, dayTimeAt, dayTimes } from "../lib/daytime";
+import { dayTimeAt } from "../lib/daytime";
 
 test("the hour in Jerusalem picks the sky, in winter and in summer", () => {
   // Winter: UTC+2
@@ -25,10 +25,4 @@ test("the hour in Jerusalem picks the sky, in winter and in summer", () => {
   // Summer: UTC+3
   assert.equal(dayTimeAt(new Date("2027-07-01T02:00:00Z")), "dawn"); // 05:00
   assert.equal(dayTimeAt(new Date("2027-07-01T18:00:00Z")), "night"); // 21:00
-});
-test("walking through the skies visits all six and comes back", () => {
-  let at = dayTimes[0].id as ReturnType<typeof dayTimeAt>;
-  const seen = dayTimes.map(() => (at = dayTimeAfter(at)));
-  assert.equal(new Set(seen).size, 6);
-  assert.equal(at, dayTimes[0].id);
 });
